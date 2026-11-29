@@ -4,7 +4,8 @@ import {
 
 const msalConfig = {
   auth: {
-    clientId: "906a9078-7791-4d2d-aad5-d3521a67022e",
+    clientId:
+      "906a9078-7791-4d2d-aad5-d3521a67022e",
     redirectUri:
       window.location.origin
   }
@@ -25,7 +26,7 @@ export async function login() {
       });
 
     localStorage.setItem(
-      "user",
+      "weatherUser",
       JSON.stringify(
         response.account
       )
@@ -35,8 +36,22 @@ export async function login() {
 
   } catch (error) {
 
-    console.error(error);
+    console.error(
+      "Login Error:",
+      error
+    );
   }
+}
+
+export async function logout() {
+
+  await msalInstance.logoutPopup();
+
+  localStorage.removeItem(
+    "weatherUser"
+  );
+
+  renderUser();
 }
 
 export function renderUser() {
@@ -44,21 +59,42 @@ export function renderUser() {
   const user =
     JSON.parse(
       localStorage.getItem(
-        "user"
+        "weatherUser"
       )
     );
 
-  const element =
+  const userInfo =
     document.getElementById(
       "userInfo"
     );
 
-  if (
-    user &&
-    element
-  ) {
+  const loginBtn =
+    document.getElementById(
+      "loginBtn"
+    );
 
-    element.textContent =
+  if (!userInfo) {
+    return;
+  }
+
+  if (user) {
+
+    userInfo.textContent =
       `👤 ${user.name}`;
+
+    if (loginBtn) {
+      loginBtn.textContent =
+        "Sign Out";
+    }
+
+  } else {
+
+    userInfo.textContent =
+      "";
+
+    if (loginBtn) {
+      loginBtn.textContent =
+        "🔐 Sign in with Microsoft";
+    }
   }
 }
