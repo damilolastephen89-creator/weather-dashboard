@@ -18,15 +18,18 @@ const msalInstance =
     msalConfig
   );
 
-await msalInstance.initialize();
+const msalReady =
+  msalInstance.initialize();
 
 export async function login() {
 
-  console.log("LOGIN FUNCTION RUNNING");
-  
+  console.log(
+    "LOGIN FUNCTION RUNNING"
+  );
+
   try {
 
-    await ensureInitialized();
+    await msalReady;
 
     const response =
       await msalInstance.loginPopup({
@@ -53,7 +56,7 @@ export async function login() {
 
 export async function logout() {
 
-  await ensureInitialized();
+  await msalReady;
 
   await msalInstance.logoutPopup();
 
