@@ -37,24 +37,30 @@ document.addEventListener(
 
     renderUser();
 
-    document
-      .getElementById("loginBtn")
-      ?.addEventListener(
-        "click",
-        () => {
+    console.log("APP LOADED");
+    
+document
+  .getElementById("loginBtn")
+  ?.addEventListener(
+    "click",
+    () => {
 
-          const user =
-            localStorage.getItem(
-              "weatherUser"
-            );
-
-          if (user) {
-            logout();
-          } else {
-            login();
-          }
-        }
+      console.log(
+        "LOGIN BUTTON CLICKED"
       );
+
+      const user =
+        localStorage.getItem(
+          "weatherUser"
+        );
+
+      if (user) {
+        logout();
+      } else {
+        login();
+      }
+    }
+  );
 
     const searchBtn =
       document.getElementById(
