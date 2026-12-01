@@ -2,6 +2,8 @@ import {
   PublicClientApplication
 } from "@azure/msal-browser";
 
+console.log("AUTH LOADED");
+
 const msalConfig = {
   auth: {
     clientId:
@@ -18,6 +20,8 @@ const msalInstance =
 
 export async function login() {
 
+  console.log("LOGIN FUNCTION RUNNING");
+  
   try {
 
     const response =
