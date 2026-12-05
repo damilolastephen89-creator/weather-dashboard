@@ -30,11 +30,22 @@ export function renderForecast(data) {
         </p>
 
         <p>
-          ${Math.round(
-            item.main.temp
-          )}°C
+       const unit =
+  localStorage.getItem(
+    "unit"
+  ) || "metric";
+
+const temp =
+  unit === "metric"
+    ? day.main.temp
+    : (day.main.temp * 9/5) + 32;
         </p>
 
+${Math.round(temp)}°${
+ unit === "metric"
+ ? "C"
+ : "F"
+}
         <p>
           ${item.weather[0].description}
         </p>
