@@ -9,6 +9,10 @@ import {
   updateMap
 } from "./map.js";
 
+import {
+  getUnit
+} from "./units.js";
+
 /**
  * Fetch weather by city
  */
@@ -144,13 +148,23 @@ function updateCurrent(data) {
     cityName.textContent =
       data.name;
   }
+const unit =
+  getUnit();
 
-  if (temperature) {
-    temperature.textContent =
-      `${Math.round(
-        data.main.temp
-      )}°C`;
-  }
+if (temperature) {
+
+  const value =
+    unit === "metric"
+      ? data.main.temp
+      : (data.main.temp * 9/5) + 32;
+
+  temperature.textContent =
+    `${Math.round(value)}°${
+      unit === "metric"
+        ? "C"
+        : "F"
+    }`;
+}
 
   if (description) {
     description.textContent =
