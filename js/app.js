@@ -10,6 +10,9 @@ import { initializeFavorites } from "./favorites.js";
 import { initializeRecentSearches } from "./recent-searches.js";
 import { initializePWA } from "./pwa.js";
 import { initializeMap } from "./map.js";
+import {
+  initializeUnits
+} from "./units.js";
 
 import {
   login,
@@ -29,6 +32,8 @@ document.addEventListener(
 
     initializeFavorites();
 
+    initializeUnits();
+    
     initializeRecentSearches();
 
     initializePWA();
