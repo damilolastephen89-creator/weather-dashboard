@@ -33,3 +33,22 @@ export function showNotification(
     notification.remove();
   }, 5000);
 }
+
+export function sendBrowserNotification(
+  title,
+  message
+) {
+
+  if (
+    Notification.permission ===
+    "granted"
+  ) {
+
+    new Notification(
+      title,
+      {
+        body: message
+      }
+    );
+  }
+}
