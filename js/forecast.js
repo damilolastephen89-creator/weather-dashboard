@@ -1,23 +1,43 @@
 import { openWeatherModal } from "./modal.js";
 
 export function renderForecast(data) {
-  const container =
-    document.getElementById("forecast");
 
-  if (!container) return;
+  const container =
+    document.getElementById(
+      "forecast"
+    );
+
+  if (!container) {
+    return;
+  }
 
   container.innerHTML = "";
 
-  if (!data || !data.list) {
+  if (
+    !data ||
+    !data.list
+  ) {
     return;
   }
+
+  const unit =
+    localStorage.getItem(
+      "unit"
+    ) || "metric";
 
   data.list
     .slice(0, 5)
     .forEach(item => {
 
+      const temp =
+        unit === "metric"
+          ? item.main.temp
+          : (item.main.temp * 9 / 5) + 32;
+
       const card =
-        document.createElement("div");
+        document.createElement(
+          "div"
+        );
 
       card.className =
         "forecast-card";
@@ -30,22 +50,13 @@ export function renderForecast(data) {
         </p>
 
         <p>
-       const unit =
-  localStorage.getItem(
-    "unit"
-  ) || "metric";
-
-const temp =
-  unit === "metric"
-    ? day.main.temp
-    : (day.main.temp * 9/5) + 32;
+          ${Math.round(temp)}°${
+            unit === "metric"
+              ? "C"
+              : "F"
+          }
         </p>
 
-${Math.round(temp)}°${
- unit === "metric"
- ? "C"
- : "F"
-}
         <p>
           ${item.weather[0].description}
         </p>
@@ -54,10 +65,14 @@ ${Math.round(temp)}°${
       card.addEventListener(
         "click",
         () => {
-          openWeatherModal(item);
+          openWeatherModal(
+            item
+          );
         }
       );
 
-      container.appendChild(card);
+      container.appendChild(
+        card
+      );
     });
 }
