@@ -5,12 +5,17 @@ export function updateHistory(
   currentTemp
 ) {
 
-  const history =
-    JSON.parse(
-      localStorage.getItem(
-        `history_${city}`
-      )
-    ) || [];
+const user =
+  JSON.parse(
+    localStorage.getItem(
+      "weatherUser"
+    )
+  );
+
+const key =
+  user
+    ? `history_${user.homeAccountId}_${city}`
+    : `history_${city}`;
 
   history.push({
     date:
