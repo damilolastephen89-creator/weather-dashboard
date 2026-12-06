@@ -15,6 +15,10 @@ import {
 } from "./units.js";
 
 import {
+  enableNotifications
+} from "./notifications.js";
+
+import {
   login,
   logout,
   renderUser
@@ -42,6 +46,15 @@ document.addEventListener(
 
     renderUser();
 
+    document
+  .getElementById(
+    "enableNotifications"
+  )
+  ?.addEventListener(
+    "click",
+    enableNotifications
+  );
+    
     console.log("APP LOADED");
     
 document
