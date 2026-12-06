@@ -1,12 +1,12 @@
+import {
+  showNotification
+} from "./notifications.js";
+
 export function renderAlerts(
   forecast,
   airData
 ) {
 
-  import {
-  showNotification
-} from "./notifications.js";
-  
   const container =
     document.getElementById(
       "alertsPanel"
@@ -28,27 +28,45 @@ export function renderAlerts(
       item.rain?.["3h"] || 0;
 
     if (rain >= 10) {
+
       alerts.push({
         level: "severe",
         message:
           "🌧 Heavy rainfall expected."
       });
+
+      showNotification(
+        "Rain Alert",
+        "Heavy rainfall expected."
+      );
     }
 
     if (item.main.temp >= 38) {
+
       alerts.push({
         level: "warning",
         message:
           "🔥 Extreme heat expected."
       });
+
+      showNotification(
+        "Heat Alert",
+        "High temperatures expected."
+      );
     }
 
     if (item.wind.speed >= 12) {
+
       alerts.push({
         level: "warning",
         message:
           "💨 Strong winds expected."
       });
+
+      showNotification(
+        "Wind Alert",
+        "Strong winds expected."
+      );
     }
   });
 
@@ -61,9 +79,25 @@ export function renderAlerts(
       message:
         "🌫 Poor air quality detected."
     });
+
+    showNotification(
+      "Air Quality Alert",
+      "Poor air quality detected."
+    );
   }
 
-  if (alerts.length === 0) {
+  const uniqueAlerts = [
+    ...new Map(
+      alerts.map(alert => [
+        alert.message,
+        alert
+      ])
+    ).values()
+  ];
+
+  if (
+    uniqueAlerts.length === 0
+  ) {
 
     container.innerHTML = `
       <div class="alert-safe">
@@ -74,21 +108,6 @@ export function renderAlerts(
     return;
   }
 
-  showNotification(
-  "Rain Alert",
-  "Heavy rainfall expected."
-);
-
-  showNotification(
-  "Air Quality Alert",
-  "Poor air quality detected."
-);
-
-  showNotification(
-  "Heat Alert",
-  "High temperatures expected."
-);
-  
   container.innerHTML = `
     <div class="alerts-card">
 
@@ -96,12 +115,13 @@ export function renderAlerts(
         ⚠ Weather Alerts
       </h3>
 
-      ${alerts
+      ${uniqueAlerts
         .map(
-          alert =>
-          `<div class="alert ${alert.level}">
-            ${alert.message}
-          </div>`
+          alert => `
+            <div class="alert ${alert.level}">
+              ${alert.message}
+            </div>
+          `
         )
         .join("")}
 
