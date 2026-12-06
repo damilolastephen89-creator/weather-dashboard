@@ -13,6 +13,10 @@ import {
   getUnit
 } from "./units.js";
 
+import {
+  updateHistory
+} from "./history.js";
+
 /**
  * Fetch weather by city
  */
@@ -97,6 +101,11 @@ export async function fetchWeatherByCoords(
   data.air
 );
 
+    updateHistory(
+  data.name,
+  data.main.temp
+);
+    
     updateMap(
   data.current.coord.lat,
   data.current.coord.lon,
