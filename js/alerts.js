@@ -3,6 +3,10 @@ export function renderAlerts(
   airData
 ) {
 
+  import {
+  showNotification
+} from "./notifications.js";
+  
   const container =
     document.getElementById(
       "alertsPanel"
@@ -70,6 +74,21 @@ export function renderAlerts(
     return;
   }
 
+  showNotification(
+  "Rain Alert",
+  "Heavy rainfall expected."
+);
+
+  showNotification(
+  "Air Quality Alert",
+  "Poor air quality detected."
+);
+
+  showNotification(
+  "Heat Alert",
+  "High temperatures expected."
+);
+  
   container.innerHTML = `
     <div class="alerts-card">
 
