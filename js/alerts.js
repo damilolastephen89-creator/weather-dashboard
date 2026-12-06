@@ -1,8 +1,4 @@
 import {
-  showNotification
-} from "./notifications.js";
-
-import {
   showNotification,
   sendBrowserNotification
 } from "./notifications.js";
