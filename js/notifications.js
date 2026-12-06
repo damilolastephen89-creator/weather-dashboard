@@ -30,8 +30,6 @@ export function showNotification(
   );
 
   setTimeout(() => {
-
     notification.remove();
-
-  }, 8000);
+  }, 5000);
 }
