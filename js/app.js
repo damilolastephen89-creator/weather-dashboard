@@ -130,27 +130,6 @@ document
   }
 );
 
-export async function
-enableNotifications() {
-
-  const permission =
-    await Notification
-      .requestPermission();
-
-  if (
-    permission === "granted"
-  ) {
-
-    new Notification(
-      "Weather Dashboard",
-      {
-        body:
-          "Notifications enabled."
-      }
-    );
-  }
-}
-
 export async function enableNotifications() {
 
   const permission =
