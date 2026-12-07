@@ -24,6 +24,10 @@ import {
   renderUser
 } from "./auth.js";
 
+import {
+  compareCities
+} from "./comparison.js";
+
 document.addEventListener(
   "DOMContentLoaded",
   async () => {
@@ -53,6 +57,15 @@ document.addEventListener(
   ?.addEventListener(
     "click",
     enableNotifications
+  );
+
+    document
+  .getElementById(
+    "compareBtn"
+  )
+  ?.addEventListener(
+    "click",
+    compareCities
   );
     
     console.log("APP LOADED");
