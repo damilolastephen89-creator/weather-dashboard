@@ -17,6 +17,10 @@ import {
   updateHistory
 } from "./history.js";
 
+import {
+  updateAnalytics
+} from "./analytics.js";
+
 /**
  * Fetch weather by city
  */
@@ -50,6 +54,12 @@ export async function fetchWeather(city) {
     renderAlerts(
   data.forecast,
   data.air
+);
+
+    updateAnalytics(
+  data.name,
+  data,
+  airData
 );
     
   } catch (error) {
