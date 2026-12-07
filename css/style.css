@@ -186,3 +186,18 @@ canvas {
   background: var(--card-bg);
   border-radius: 12px;
 }
+
+.analytics-section {
+  margin-top: 30px;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(300px, 1fr)
+    );
+
+  gap: 20px;
+}
