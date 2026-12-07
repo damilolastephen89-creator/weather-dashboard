@@ -1,6 +1,5 @@
 import {
-  showNotification,
-  sendBrowserNotification
+  showNotification
 } from "./notifications.js";
 
 export function renderAlerts(
@@ -36,11 +35,15 @@ export function renderAlerts(
           "🌧 Heavy rainfall expected."
       });
 
-      showNotification(
-        "Rain Alert",
-        "Heavy rainfall expected."
-      );
-    }
+    showNotification(
+  "Rain Alert",
+  "Heavy rainfall expected."
+);
+
+sendBrowserNotification(
+  "Rain Alert",
+  "Heavy rainfall expected."
+);
 
     if (item.main.temp >= 38) {
 
