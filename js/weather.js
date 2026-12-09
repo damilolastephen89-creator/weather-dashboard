@@ -106,6 +106,12 @@ export async function fetchWeatherByCoords(
 
     renderAQI(data.air);
 
+    window.currentWeatherData =
+  data;
+
+window.currentAirData =
+  airData;
+    
     renderAlerts(
   data.forecast,
   data.air
