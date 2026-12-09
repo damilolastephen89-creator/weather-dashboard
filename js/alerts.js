@@ -22,7 +22,10 @@ export function renderAlerts(
   }
 
   const alerts = [];
-
+  
+window.currentAlerts =
+  uniqueAlerts;
+  
   forecast.list.forEach(item => {
 
     const rain =
