@@ -28,6 +28,10 @@ import {
   compareCities
 } from "./comparison.js";
 
+import {
+  exportWeatherReport
+} from "./pdf-export.js";
+
 document.addEventListener(
   "DOMContentLoaded",
   async () => {
@@ -155,3 +159,20 @@ document
     }
   }
 );
+
+document
+  .getElementById(
+    "exportPdfBtn"
+  )
+  ?.addEventListener(
+    "click",
+    () => {
+
+      exportWeatherReport(
+        currentWeatherData,
+        currentAirData,
+        currentAlerts
+      );
+
+    }
+  );
