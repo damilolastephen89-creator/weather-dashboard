@@ -71,7 +71,24 @@ document.addEventListener(
     "click",
     compareCities
   );
-    
+
+    document
+  .getElementById(
+    "exportPdfBtn"
+  )
+  ?.addEventListener(
+    "click",
+    () => {
+
+      exportWeatherReport(
+        currentWeatherData,
+        currentAirData,
+        currentAlerts
+      );
+
+    }
+  );
+ 
     console.log("APP LOADED");
     
 document
@@ -159,20 +176,3 @@ document
     }
   }
 );
-
-document
-  .getElementById(
-    "exportPdfBtn"
-  )
-  ?.addEventListener(
-    "click",
-    () => {
-
-      exportWeatherReport(
-        currentWeatherData,
-        currentAirData,
-        currentAlerts
-      );
-
-    }
-  );
