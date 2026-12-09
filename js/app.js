@@ -10,9 +10,7 @@ import { initializeFavorites } from "./favorites.js";
 import { initializeRecentSearches } from "./recent-searches.js";
 import { initializePWA } from "./pwa.js";
 import { initializeMap } from "./map.js";
-import {
-  initializeUnits
-} from "./units.js";
+import { initializeUnits } from "./units.js";
 
 import {
   enableNotifications
@@ -37,82 +35,72 @@ document.addEventListener(
   async () => {
 
     initializeTheme();
-
     initializeModal();
-
     initializeGeolocation();
-
     initializeFavorites();
-
     initializeUnits();
-    
     initializeRecentSearches();
-
     initializePWA();
-
     initializeMap();
 
     renderUser();
 
     document
-  .getElementById(
-    "enableNotifications"
-  )
-  ?.addEventListener(
-    "click",
-    enableNotifications
-  );
-
-    document
-  .getElementById(
-    "compareBtn"
-  )
-  ?.addEventListener(
-    "click",
-    compareCities
-  );
-
-    document
-  .getElementById(
-    "exportPdfBtn"
-  )
-  ?.addEventListener(
-    "click",
-    () => {
-
-      exportWeatherReport(
-        currentWeatherData,
-        currentAirData,
-        currentAlerts
+      .getElementById(
+        "enableNotifications"
+      )
+      ?.addEventListener(
+        "click",
+        enableNotifications
       );
 
-    }
-  );
- 
-    console.log("APP LOADED");
-    
-document
-  .getElementById("loginBtn")
-  ?.addEventListener(
-    "click",
-    () => {
-
-      console.log(
-        "LOGIN BUTTON CLICKED"
+    document
+      .getElementById(
+        "compareBtn"
+      )
+      ?.addEventListener(
+        "click",
+        compareCities
       );
 
-      const user =
-        localStorage.getItem(
-          "weatherUser"
-        );
+    document
+      .getElementById(
+        "exportPdfBtn"
+      )
+      ?.addEventListener(
+        "click",
+        () => {
 
-      if (user) {
-        logout();
-      } else {
-        login();
-      }
-    }
-  );
+          exportWeatherReport(
+            window.currentWeatherData,
+            window.currentAirData,
+            window.currentAlerts || []
+          );
+
+        }
+      );
+
+    document
+      .getElementById(
+        "loginBtn"
+      )
+      ?.addEventListener(
+        "click",
+        () => {
+
+          const user =
+            localStorage.getItem(
+              "weatherUser"
+            );
+
+          if (user) {
+            logout();
+          } else {
+            login();
+          }
+
+        }
+      );
 
     const searchBtn =
       document.getElementById(
@@ -137,7 +125,10 @@ document
             return;
           }
 
-          await fetchWeather(city);
+          await fetchWeather(
+            city
+          );
+
         }
       );
     }
@@ -157,6 +148,7 @@ document
               position.coords.latitude,
               position.coords.longitude
             );
+
           },
 
           async () => {
@@ -164,6 +156,7 @@ document
             await fetchWeather(
               "Lagos"
             );
+
           }
 
         );
@@ -173,6 +166,8 @@ document
       await fetchWeather(
         "Lagos"
       );
+
     }
+
   }
 );
