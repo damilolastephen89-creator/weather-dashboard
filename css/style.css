@@ -201,3 +201,25 @@ canvas {
 
   gap: 20px;
 }
+
+.assistant-section {
+  margin-top: 30px;
+}
+
+.assistant-container {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#assistantQuestion {
+  flex: 1;
+  min-width: 250px;
+}
+
+.assistant-answer {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 10px;
+  background: rgba(79,172,254,.1);
+}
