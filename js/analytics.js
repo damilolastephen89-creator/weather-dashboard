@@ -1,3 +1,5 @@
+import Chart from "chart.js/auto";
+
 let tempChart;
 let aqiChart;
 let windChart;
