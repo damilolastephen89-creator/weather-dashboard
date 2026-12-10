@@ -3,11 +3,8 @@ import { renderCharts } from "./charts.js";
 import { renderAI } from "./ai.js";
 import { renderAQI } from "./aqi.js";
 import { saveRecentSearch } from "./recent-searches.js";
-import { renderAlerts }
-from "./alerts.js";
-import {
-  updateMap
-} from "./map.js";
+import { renderAlerts } from "./alerts.js";
+import { updateMap } from "./map.js";
 
 import {
   getUnit
@@ -21,47 +18,75 @@ import {
   updateAnalytics
 } from "./analytics.js";
 
-/**
- * Fetch weather by city
- */
 export async function fetchWeather(city) {
+
   try {
 
-    const response = await fetch(
-      `/api/weather?city=${encodeURIComponent(city)}`
-    );
+    const response =
+      await fetch(
+        `/api/weather?city=${encodeURIComponent(city)}`
+      );
 
     if (!response.ok) {
+
       throw new Error(
         `Weather request failed: ${response.status}`
       );
     }
 
-    const data = await response.json();
+    const data =
+      await response.json();
 
     saveRecentSearch(city);
 
-    updateCurrent(data.current);
+    updateCurrent(
+      data.current
+    );
 
-    renderForecast(data.forecast);
+    renderForecast(
+      data.forecast
+    );
 
-    renderCharts(data.forecast);
+    renderCharts(
+      data.forecast
+    );
 
-    renderAI(data.forecast);
+    renderAI(
+      data.forecast
+    );
 
-    renderAQI(data.air);
+    renderAQI(
+      data.air
+    );
 
     renderAlerts(
-  data.forecast,
-  data.air
-);
+      data.forecast,
+      data.air
+    );
+
+    window.currentWeatherData =
+      data.current;
+
+    window.currentAirData =
+      data.air;
+
+    updateHistory(
+      data.current.name,
+      data.current.main.temp
+    );
 
     updateAnalytics(
-  data.name,
-  data,
-  airData
-);
-    
+      data.current.name,
+      data.current,
+      data.air
+    );
+
+    updateMap(
+      data.current.coord.lat,
+      data.current.coord.lon,
+      data.current.name
+    );
+
   } catch (error) {
 
     console.error(
@@ -75,58 +100,76 @@ export async function fetchWeather(city) {
   }
 }
 
-/**
- * Fetch weather by coordinates
- */
 export async function fetchWeatherByCoords(
   lat,
   lon
 ) {
+
   try {
 
-    const response = await fetch(
-      `/api/weather?lat=${lat}&lon=${lon}`
-    );
+    const response =
+      await fetch(
+        `/api/weather?lat=${lat}&lon=${lon}`
+      );
 
     if (!response.ok) {
+
       throw new Error(
         `Location weather request failed: ${response.status}`
       );
     }
 
-    const data = await response.json();
+    const data =
+      await response.json();
 
-    updateCurrent(data.current);
+    updateCurrent(
+      data.current
+    );
 
-    renderForecast(data.forecast);
+    renderForecast(
+      data.forecast
+    );
 
-    renderCharts(data.forecast);
+    renderCharts(
+      data.forecast
+    );
 
-    renderAI(data.forecast);
+    renderAI(
+      data.forecast
+    );
 
-    renderAQI(data.air);
+    renderAQI(
+      data.air
+    );
+
+    renderAlerts(
+      data.forecast,
+      data.air
+    );
 
     window.currentWeatherData =
-  data;
+      data.current;
 
-window.currentAirData =
-  airData;
-    
-    renderAlerts(
-  data.forecast,
-  data.air
-);
+    window.currentAirData =
+      data.air;
 
     updateHistory(
-  data.name,
-  data.main.temp
-);
-    
+      data.current.name,
+      data.current.main.temp
+    );
+
+    updateAnalytics(
+      data.current.name,
+      data.current,
+      data.air
+    );
+
     updateMap(
-  data.current.coord.lat,
-  data.current.coord.lon,
-  data.current.name
-);
+      data.current.coord.lat,
+      data.current.coord.lon,
+      data.current.name
+    );
+
   } catch (error) {
 
     console.error(
@@ -140,10 +183,9 @@ window.currentAirData =
   }
 }
 
-/**
- * Update current weather section
- */
-function updateCurrent(data) {
+function updateCurrent(
+  data
+) {
 
   if (!data) {
     return;
@@ -173,25 +215,27 @@ function updateCurrent(data) {
     cityName.textContent =
       data.name;
   }
-const unit =
-  getUnit();
 
-if (temperature) {
+  const unit =
+    getUnit();
 
-  const value =
-    unit === "metric"
-      ? data.main.temp
-      : (data.main.temp * 9/5) + 32;
+  if (temperature) {
 
-  temperature.textContent =
-    `${Math.round(value)}°${
+    const value =
       unit === "metric"
-        ? "C"
-        : "F"
-    }`;
-}
+        ? data.main.temp
+        : (data.main.temp * 9 / 5) + 32;
+
+    temperature.textContent =
+      `${Math.round(value)}°${
+        unit === "metric"
+          ? "C"
+          : "F"
+      }`;
+  }
 
   if (description) {
+
     description.textContent =
       data.weather[0].description;
   }
