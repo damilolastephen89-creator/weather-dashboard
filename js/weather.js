@@ -37,6 +37,8 @@ export async function fetchWeather(city) {
     const data =
       await response.json();
 
+    console.log("WEATHER DATA", data);
+    
     saveRecentSearch(city);
 
     updateCurrent(
