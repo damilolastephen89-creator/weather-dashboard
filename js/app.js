@@ -30,6 +30,10 @@ import {
   exportWeatherReport
 } from "./pdf-export.js";
 
+import {
+  initializeAssistant
+} from "./assistant.js";
+
 document.addEventListener(
   "DOMContentLoaded",
   async () => {
@@ -42,7 +46,8 @@ document.addEventListener(
     initializeRecentSearches();
     initializePWA();
     initializeMap();
-
+    initializeAssistant();
+    
     renderUser();
 
     document
