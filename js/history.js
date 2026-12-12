@@ -1,3 +1,5 @@
+import Chart from "chart.js/auto";
+
 let historyChart;
 
 export function updateHistory(
@@ -5,37 +7,48 @@ export function updateHistory(
   currentTemp
 ) {
 
-const user =
-  JSON.parse(
-    localStorage.getItem(
-      "weatherUser"
-    )
-  );
+  const user =
+    JSON.parse(
+      localStorage.getItem(
+        "weatherUser"
+      )
+    );
 
-const key =
-  user
-    ? `history_${user.homeAccountId}_${city}`
-    : `history_${city}`;
+  const key =
+    user
+      ? `history_${user.homeAccountId}_${city}`
+      : `history_${city}`;
+
+  const history =
+    JSON.parse(
+      localStorage.getItem(key)
+    ) || [];
 
   history.push({
+
     date:
       new Date()
         .toLocaleDateString(),
+
     temp:
       currentTemp
+
   });
 
   if (history.length > 7) {
 
     history.shift();
+
   }
 
   localStorage.setItem(
-    `history_${city}`,
+    key,
     JSON.stringify(history)
   );
 
-  renderHistory(history);
+  renderHistory(
+    history
+  );
 }
 
 function renderHistory(
@@ -52,7 +65,9 @@ function renderHistory(
   }
 
   if (historyChart) {
+
     historyChart.destroy();
+
   }
 
   historyChart =
@@ -62,6 +77,7 @@ function renderHistory(
         type: "line",
 
         data: {
+
           labels:
             history.map(
               h => h.date
