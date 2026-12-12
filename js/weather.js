@@ -72,16 +72,30 @@ export async function fetchWeather(city) {
     window.currentAirData =
       data.air;
 
-    updateHistory(
-      data.current.name,
-      data.current.main.temp
-    );
+   try {
+  updateHistory(
+    data.current.name,
+    data.current.main.temp
+  );
+} catch (error) {
+  console.error(
+    "History Error:",
+    error
+  );
+}
 
-    updateAnalytics(
-      data.current.name,
-      data.current,
-      data.air
-    );
+try {
+  updateAnalytics(
+    data.current.name,
+    data.current,
+    data.air
+  );
+} catch (error) {
+  console.error(
+    "Analytics Error:",
+    error
+  );
+}
 
     updateMap(
       data.current.coord.lat,
