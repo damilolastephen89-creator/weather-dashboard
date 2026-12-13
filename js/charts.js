@@ -1,11 +1,15 @@
 import Chart from "chart.js/auto";
 
-let temperatureChart;
-let rainfallChart;
+let temperatureChart = null;
+let rainfallChart = null;
 
 export function renderCharts(forecast) {
 
-  if (!forecast || !forecast.list) {
+  if (
+    !forecast ||
+    !forecast.list ||
+    !Array.isArray(forecast.list)
+  ) {
     return;
   }
 
@@ -56,29 +60,30 @@ function renderTemperatureChart(
 
   temperatureChart =
     new Chart(canvas, {
-
       type: "line",
 
       data: {
         labels,
 
-        datasets: [{
-          label:
-            "Temperature (°C)",
+        datasets: [
+          {
+            label:
+              "Temperature (°C)",
 
-          data:
-            temperatures,
+            data:
+              temperatures,
 
-          borderColor:
-            "#4facfe",
+            borderColor:
+              "#4facfe",
 
-          backgroundColor:
-            "rgba(79,172,254,0.2)",
+            backgroundColor:
+              "rgba(79,172,254,0.2)",
 
-          fill: true,
+            fill: true,
 
-          tension: 0.4
-        }]
+            tension: 0.4
+          }
+        ]
       }
     });
 }
@@ -121,22 +126,23 @@ function renderRainfallChart(
 
   rainfallChart =
     new Chart(canvas, {
-
       type: "bar",
 
       data: {
         labels,
 
-        datasets: [{
-          label:
-            "Rainfall (mm)",
+        datasets: [
+          {
+            label:
+              "Rainfall (mm)",
 
-          data:
-            rainfall,
+            data:
+              rainfall,
 
-          backgroundColor:
-            "#00bcd4"
-        }]
+            backgroundColor:
+              "#00bcd4"
+          }
+        ]
       }
     });
 }
