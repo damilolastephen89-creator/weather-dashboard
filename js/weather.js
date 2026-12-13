@@ -5,72 +5,55 @@ import { renderAQI } from "./aqi.js";
 import { saveRecentSearch } from "./recent-searches.js";
 import { renderAlerts } from "./alerts.js";
 import { updateMap } from "./map.js";
-
-import {
-  getUnit
-} from "./units.js";
-
-import {
-  updateHistory
-} from "./history.js";
-
-import {
-  updateAnalytics
-} from "./analytics.js";
+import { getUnit } from "./units.js";
+import { updateHistory } from "./history.js";
+import { updateAnalytics } from "./analytics.js";
 
 export async function fetchWeather(city) {
-
   try {
-
-    const response =
-      await fetch(
-        `/api/weather?city=${encodeURIComponent(city)}`
-      );
+    const response = await fetch(
+      `/api/weather?city=${encodeURIComponent(city)}`
+    );
 
     if (!response.ok) {
-
-      throw new Error(
-        `Weather request failed: ${response.status}`
-      );
+      throw new Error(`Weather request failed: ${response.status}`);
     }
 
-    const data =
-      await response.json();
+    const data = await response.json();
 
     console.log("WEATHER DATA", data);
-    
+
     saveRecentSearch(city);
 
-    updateCurrent(
-      data.current
-    );
+    updateCurrent(data.current);
 
-    renderForecast(
-      data.forecast
-    );
+    renderForecast(data.forecast);
+    renderCharts(data.forecast);
+    renderAI(data.forecast);
+    renderAQI(data.air);
+    renderAlerts(data.forecast, data.air);
 
-    renderCharts(
-      data.forecast
-    );
+    window.currentWeatherData = data.current;
+    window.currentAirData = data.air;
 
-    renderAI(
-      data.forecast
-    );
+    try {
+      updateHistory(
+        data.current.name,
+        data.current.main.temp
+      );
+    } catch (error) {
+      console.error("History Error:", error);
+    }
 
-    renderAQI(
-      data.air
-    );
-
-    renderAlerts(
-      data.forecast,
-      data.air
-    );
-
-    window.currentWeatherData =
-      data.current;
-
-    window.currentAirData =
-      data.air;
+    try {
+      updateAnalytics(
+        data.current.name,
+        data.current,
+        data.air
+      );
+    } catch (error) {
+      console.error("Analytics Error:", error);
+    }
 
     updateMap(
       data.current.coord.lat,
@@ -79,96 +62,55 @@ export async function fetchWeather(city) {
     );
 
   } catch (error) {
-
-    console.error(
-      "Weather Error:",
-      error
-    );
-
-    alert(
-      "Unable to load weather data."
-    );
+    console.error("Weather Error:", error);
+    alert("Unable to load weather data.");
   }
 }
 
-export async function fetchWeatherByCoords(
-  lat,
-  lon
-) {
-
+export async function fetchWeatherByCoords(lat, lon) {
   try {
-
-    const response =
-      await fetch(
-        `/api/weather?lat=${lat}&lon=${lon}`
-      );
+    const response = await fetch(
+      `/api/weather?lat=${lat}&lon=${lon}`
+    );
 
     if (!response.ok) {
-
       throw new Error(
         `Location weather request failed: ${response.status}`
       );
     }
 
-    const data =
-      await response.json();
+    const data = await response.json();
 
-    updateCurrent(
-      data.current
-    );
+    updateCurrent(data.current);
 
-    renderForecast(
-      data.forecast
-    );
+    renderForecast(data.forecast);
+    renderCharts(data.forecast);
+    renderAI(data.forecast);
+    renderAQI(data.air);
+    renderAlerts(data.forecast, data.air);
 
-    renderCharts(
-      data.forecast
-    );
+    window.currentWeatherData = data.current;
+    window.currentAirData = data.air;
 
-    renderAI(
-      data.forecast
-    );
+    try {
+      updateHistory(
+        data.current.name,
+        data.current.main.temp
+      );
+    } catch (error) {
+      console.error("History Error:", error);
+    }
 
-    renderAQI(
-      data.air
-    );
+    try {
+      updateAnalytics(
+        data.current.name,
+        data.current,
+        data.air
+      );
+    } catch (error) {
+      console.error("Analytics Error:", error);
+    }
 
-    renderAlerts(
-      data.forecast,
-      data.air
-    );
-
-    window.currentWeatherData =
-      data.current;
-
-    window.currentAirData =
-      data.air;
-
-      try {
-  updateHistory(
-    data.current.name,
-    data.current.main.temp
-  );
-} catch (error) {
-  console.error(
-    "History Error:",
-    error
-  );
-}
-
-try {
-  updateAnalytics(
-    data.current.name,
-    data.current,
-    data.air
-  );
-} catch (error) {
-  console.error(
-    "Analytics Error:",
-    error
-  );
-}
-    
     updateMap(
       data.current.coord.lat,
       data.current.coord.lon,
@@ -176,77 +118,50 @@ try {
     );
 
   } catch (error) {
-
     console.error(
       "Location Weather Error:",
       error
     );
-
     alert(
       "Unable to load location weather."
     );
   }
 }
 
-function updateCurrent(
-  data
-) {
-
-  if (!data) {
-    return;
-  }
+function updateCurrent(data) {
+  if (!data) return;
 
   const cityName =
-    document.getElementById(
-      "cityName"
-    );
-
+    document.getElementById("cityName");
   const temperature =
-    document.getElementById(
-      "temperature"
-    );
-
+    document.getElementById("temperature");
   const description =
-    document.getElementById(
-      "description"
-    );
-
+    document.getElementById("description");
   const icon =
-    document.getElementById(
-      "icon"
-    );
+    document.getElementById("icon");
 
   if (cityName) {
-    cityName.textContent =
-      data.name;
+    cityName.textContent = data.name;
   }
 
-  const unit =
-    getUnit();
+  const unit = getUnit();
 
   if (temperature) {
-
     const value =
       unit === "metric"
         ? data.main.temp
         : (data.main.temp * 9 / 5) + 32;
 
     temperature.textContent =
-      `${Math.round(value)}°${
-        unit === "metric"
-          ? "C"
-          : "F"
-      }`;
+      `${Math.round(value)}°${unit === "metric" ? "C" : "F"}`;
   }
 
   if (description) {
-
     description.textContent =
       data.weather[0].description;
   }
 
   if (icon) {
-
     icon.src =
       `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
 
