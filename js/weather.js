@@ -84,7 +84,6 @@ export async function fetchWeatherByCoords(lat, lon) {
     updateCurrent(data.current);
 
     renderForecast(data.forecast);
-    renderCharts(data.forecast);
     renderAI(data.forecast);
     renderAQI(data.air);
     renderAlerts(data.forecast, data.air);
