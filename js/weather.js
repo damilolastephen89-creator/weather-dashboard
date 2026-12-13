@@ -144,17 +144,6 @@ export async function fetchWeatherByCoords(
     window.currentAirData =
       data.air;
 
-    updateHistory(
-      data.current.name,
-      data.current.main.temp
-    );
-
-    updateAnalytics(
-      data.current.name,
-      data.current,
-      data.air
-    );
-
       try {
   updateHistory(
     data.current.name,
