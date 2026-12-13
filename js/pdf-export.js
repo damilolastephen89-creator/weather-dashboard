@@ -7,6 +7,15 @@ export function exportWeatherReport(
   alerts
 ) {
 
+  if (!data) {
+
+    alert(
+      "Weather data is not available yet."
+    );
+
+    return;
+  }
+
   const doc =
     new jsPDF();
 
