@@ -155,6 +155,31 @@ export async function fetchWeatherByCoords(
       data.air
     );
 
+      try {
+  updateHistory(
+    data.current.name,
+    data.current.main.temp
+  );
+} catch (error) {
+  console.error(
+    "History Error:",
+    error
+  );
+}
+
+try {
+  updateAnalytics(
+    data.current.name,
+    data.current,
+    data.air
+  );
+} catch (error) {
+  console.error(
+    "Analytics Error:",
+    error
+  );
+}
+    
     updateMap(
       data.current.coord.lat,
       data.current.coord.lon,
