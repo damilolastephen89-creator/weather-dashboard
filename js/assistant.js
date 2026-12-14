@@ -169,6 +169,27 @@ else if (
       ? "⚽ Conditions are suitable for football."
       : "🔥 It may be too hot for intense outdoor sports.";
 }
+
+  document
+  .querySelectorAll(
+    ".aiPrompt"
+  )
+  .forEach(button => {
+
+    button.addEventListener(
+      "click",
+      () => {
+
+        document.getElementById(
+          "assistantQuestion"
+        ).value =
+          button.textContent;
+
+        answerQuestion();
+      }
+    );
+
+  });
   
   responseBox.innerHTML =
     `<div class="assistant-answer">${answer}</div>`;
