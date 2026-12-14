@@ -91,6 +91,20 @@ function answerQuestion() {
       : "⚠️ Outdoor activities may not be ideal today.";
   }
 
+  else if (
+  question.includes("jog") ||
+  question.includes("run")
+) {
+
+  answer =
+    weather.main.temp < 35 &&
+    (air?.list?.[0]?.main?.aqi || 0) < 4
+
+      ? "🏃 Great conditions for jogging today."
+
+      : "⚠️ Conditions are not ideal for jogging.";
+}
+  
   responseBox.innerHTML =
     `<div class="assistant-answer">${answer}</div>`;
 }
