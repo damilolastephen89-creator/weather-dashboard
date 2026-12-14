@@ -71,6 +71,25 @@ console.log("MAP OK");
       console.error("Analytics Error:", error);
     }
 
+    try {
+
+  renderAlerts(
+    data.forecast,
+    data.air
+  );
+
+  console.log(
+    "ALERTS OK"
+  );
+
+} catch (error) {
+
+  console.error(
+    "ALERTS ERROR:",
+    error
+  );
+}
+    
     updateMap(
       data.current.coord.lat,
       data.current.coord.lon,
