@@ -27,15 +27,31 @@ export async function fetchWeather(city) {
 
     updateCurrent(data.current);
 
-    renderForecast(data.forecast);
-    renderCharts(data.forecast);
-    renderAI(data.forecast);
-    renderAQI(data.air);
-    renderAlerts(data.forecast, data.air);
+console.log("CURRENT OK");
 
-    window.currentWeatherData = data.current;
-    window.currentAirData = data.air;
+renderForecast(data.forecast);
+console.log("FORECAST OK");
 
+renderAI(data.forecast);
+console.log("AI OK");
+
+renderAQI(data.air);
+console.log("AQI OK");
+
+renderAlerts(data.forecast, data.air);
+console.log("ALERTS OK");
+
+window.currentWeatherData = data.current;
+window.currentAirData = data.air;
+console.log("WINDOW DATA OK");
+
+updateMap(
+  data.current.coord.lat,
+  data.current.coord.lon,
+  data.current.name
+);
+console.log("MAP OK");
+    
     try {
       updateHistory(
         data.current.name,
@@ -83,14 +99,31 @@ export async function fetchWeatherByCoords(lat, lon) {
 
     updateCurrent(data.current);
 
-    renderForecast(data.forecast);
-    renderAI(data.forecast);
-    renderAQI(data.air);
-    renderAlerts(data.forecast, data.air);
+console.log("CURRENT OK");
 
-    window.currentWeatherData = data.current;
-    window.currentAirData = data.air;
+renderForecast(data.forecast);
+console.log("FORECAST OK");
 
+renderAI(data.forecast);
+console.log("AI OK");
+
+renderAQI(data.air);
+console.log("AQI OK");
+
+renderAlerts(data.forecast, data.air);
+console.log("ALERTS OK");
+
+window.currentWeatherData = data.current;
+window.currentAirData = data.air;
+console.log("WINDOW DATA OK");
+
+updateMap(
+  data.current.coord.lat,
+  data.current.coord.lon,
+  data.current.name
+);
+console.log("MAP OK");
+    
     try {
       updateHistory(
         data.current.name,
@@ -115,7 +148,7 @@ export async function fetchWeatherByCoords(lat, lon) {
       data.current.coord.lon,
       data.current.name
     );
-
+    
   } catch (error) {
     console.error(
       "Location Weather Error:",
