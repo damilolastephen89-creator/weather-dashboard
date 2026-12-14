@@ -6,6 +6,8 @@ let rainfallChart = null;
 
 export function renderCharts(forecast) {
 
+  alert("renderCharts running");
+  
   if (
     !forecast ||
     !forecast.list ||
