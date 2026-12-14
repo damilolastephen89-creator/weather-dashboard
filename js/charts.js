@@ -41,6 +41,11 @@ console.log(
   "FIRST ITEM",
   forecast.list[0]
 );
+
+  console.log(
+  "FORECAST LIST LENGTH",
+  forecast.list.length
+);
   
   if (
     !forecast ||
@@ -73,6 +78,11 @@ function renderTemperatureChart(forecast) {
     document.getElementById(
       "tempChart"
     );
+
+  console.log(
+  "TEMPERATURES",
+  temperatures
+);
 
   console.log(
   "TEMPERATURES",
@@ -127,6 +137,11 @@ function renderHumidityChart(forecast) {
   "HUMIDITY",
   humidity
 );
+
+  console.log(
+  "HUMIDITY",
+  humidity
+);
   
   if (!canvas) return;
 
@@ -176,7 +191,11 @@ function renderRainfallChart(forecast) {
   "RAINFALL",
   rainfall
 );
-  
+
+  console.log(
+  "RAINFALL",
+  rainfall
+);
   if (!canvas) return;
 
   const labels =
