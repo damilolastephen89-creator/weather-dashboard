@@ -104,6 +104,71 @@ function answerQuestion() {
 
       : "⚠️ Conditions are not ideal for jogging.";
 }
+
+  else if (
+  question.includes("jog") ||
+  question.includes("run")
+) {
+
+  const aqi =
+    air?.list?.[0]?.main?.aqi || 0;
+
+  answer =
+    weather.main.temp < 35 && aqi < 4
+      ? "🏃 Great conditions for jogging today."
+      : "⚠️ Conditions are not ideal for jogging.";
+}
+
+else if (
+  question.includes("car wash") ||
+  question.includes("wash my car")
+) {
+
+  const rain =
+    weather.weather[0].main
+      .toLowerCase()
+      .includes("rain");
+
+  answer =
+    rain
+      ? "🚗 Not recommended. Rain is expected."
+      : "✅ Good day to wash your car.";
+}
+
+else if (
+  question.includes("jacket") ||
+  question.includes("coat")
+) {
+
+  answer =
+    weather.main.temp < 20
+      ? "🧥 A jacket is recommended."
+      : "☀️ A jacket is probably not necessary.";
+}
+
+else if (
+  question.includes("travel")
+) {
+
+  const aqi =
+    air?.list?.[0]?.main?.aqi || 0;
+
+  answer =
+    aqi < 4
+      ? "✈️ Weather conditions look suitable for travel."
+      : "⚠️ Check air quality and alerts before traveling.";
+}
+
+else if (
+  question.includes("football") ||
+  question.includes("soccer")
+) {
+
+  answer =
+    weather.main.temp < 35
+      ? "⚽ Conditions are suitable for football."
+      : "🔥 It may be too hot for intense outdoor sports.";
+}
   
   responseBox.innerHTML =
     `<div class="assistant-answer">${answer}</div>`;
