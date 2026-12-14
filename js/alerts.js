@@ -22,10 +22,7 @@ export function renderAlerts(
   }
 
   const alerts = [];
-  
-window.currentAlerts =
-  uniqueAlerts;
-  
+
   forecast.list.forEach(item => {
 
     const rain =
@@ -62,6 +59,11 @@ window.currentAlerts =
         "Heat Alert",
         "High temperatures expected."
       );
+
+      sendBrowserNotification(
+        "Heat Alert",
+        "High temperatures expected."
+      );
     }
 
     if (item.wind.speed >= 12) {
@@ -73,6 +75,11 @@ window.currentAlerts =
       });
 
       showNotification(
+        "Wind Alert",
+        "Strong winds expected."
+      );
+
+      sendBrowserNotification(
         "Wind Alert",
         "Strong winds expected."
       );
@@ -94,6 +101,11 @@ window.currentAlerts =
       "Air Quality Alert",
       "Poor air quality detected."
     );
+
+    sendBrowserNotification(
+      "Air Quality Alert",
+      "Poor air quality detected."
+    );
   }
 
   const uniqueAlerts = [
@@ -104,6 +116,9 @@ window.currentAlerts =
       ])
     ).values()
   ];
+
+  window.currentAlerts =
+    uniqueAlerts;
 
   if (
     uniqueAlerts.length === 0
