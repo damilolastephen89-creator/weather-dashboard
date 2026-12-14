@@ -34,7 +34,9 @@ renderAI(data.forecast);
 renderAQI(data.air);
 
 renderAlerts(data.forecast, data.air);
-
+    
+renderCharts(data.forecast);
+    
 window.currentWeatherData = data.current;
 window.currentAirData = data.air;
 
