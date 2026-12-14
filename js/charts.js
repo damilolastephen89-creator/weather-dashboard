@@ -31,6 +31,16 @@ export function renderCharts(forecast) {
   "CHART DATA",
   forecast
 );
+
+  console.log(
+  "FORECAST LIST",
+  forecast.list
+);
+
+console.log(
+  "FIRST ITEM",
+  forecast.list[0]
+);
   
   if (
     !forecast ||
@@ -64,6 +74,11 @@ function renderTemperatureChart(forecast) {
       "tempChart"
     );
 
+  console.log(
+  "TEMPERATURES",
+  temperatures
+);
+  
   if (!canvas) return;
 
   const labels =
@@ -108,6 +123,11 @@ function renderHumidityChart(forecast) {
       "humidityChart"
     );
 
+  console.log(
+  "HUMIDITY",
+  humidity
+);
+  
   if (!canvas) return;
 
   const labels =
@@ -152,6 +172,11 @@ function renderRainfallChart(forecast) {
       "rainChart"
     );
 
+  console.log(
+  "RAINFALL",
+  rainfall
+);
+  
   if (!canvas) return;
 
   const labels =
