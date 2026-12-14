@@ -42,6 +42,70 @@ function renderTemperatureChart(forecast) {
 
   if (!canvas) return;
 
+  const temperatures =
+    forecast.list
+      .slice(0, 8)
+      .map(item => item.main.temp);
+
+  console.log(
+    "TEMPERATURES",
+    temperatures
+  );
+
+  try {
+
+    if (temperatureChart) {
+      temperatureChart.destroy();
+    }
+
+    temperatureChart =
+      new Chart(canvas, {
+        type: "line",
+
+        data: {
+          labels: [
+            "1","2","3","4",
+            "5","6","7","8"
+          ],
+
+          datasets: [{
+            label: "Test",
+
+            data:
+              temperatures,
+
+            borderColor:
+              "red"
+          }]
+        }
+      });
+
+    console.log(
+      "TEMPERATURE CHART CREATED"
+    );
+
+  } catch (error) {
+
+    console.error(
+      "CHART ERROR",
+      error
+    );
+  }
+}
+  console.log(
+    "Temperature chart created"
+  );
+
+} catch (error) {
+
+  console.error(
+    "Temperature chart error",
+    error
+  );
+}
+  
+  if (!canvas) return;
+
   const labels =
     getLabels(forecast);
 
@@ -98,6 +162,10 @@ function renderHumidityChart(forecast) {
       "humidityChart"
     );
 
+   console.log(
+  "HUMIDITY",
+   humidityChart
+     
   if (!canvas) return;
 
   const labels =
