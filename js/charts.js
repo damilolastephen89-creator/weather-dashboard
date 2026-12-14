@@ -4,8 +4,34 @@ let temperatureChart = null;
 let humidityChart = null;
 let rainfallChart = null;
 
+console.log(
+  "TEMP CANVAS",
+  document.getElementById(
+    "tempChart"
+  )
+);
+
+console.log(
+  "HUMIDITY CANVAS",
+  document.getElementById(
+    "humidityChart"
+  )
+);
+
+console.log(
+  "RAIN CANVAS",
+  document.getElementById(
+    "rainChart"
+  )
+);
+
 export function renderCharts(forecast) {
 
+  console.log(
+  "CHART DATA",
+  forecast
+);
+  
   if (
     !forecast ||
     !forecast.list ||
