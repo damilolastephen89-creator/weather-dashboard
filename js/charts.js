@@ -6,8 +6,6 @@ let rainfallChart = null;
 
 export function renderCharts(forecast) {
 
-  alert("renderCharts running");
-  
   if (
     !forecast ||
     !forecast.list ||
@@ -36,78 +34,11 @@ function getLabels(forecast) {
 function renderTemperatureChart(forecast) {
 
   const canvas =
-    document.getElementById(
-      "tempChart"
-    );
+    document.getElementById("tempChart");
 
   if (!canvas) return;
 
-  const temperatures =
-    forecast.list
-      .slice(0, 8)
-      .map(item => item.main.temp);
-
-  console.log(
-    "TEMPERATURES",
-    temperatures
-  );
-
-  try {
-
-    if (temperatureChart) {
-      temperatureChart.destroy();
-    }
-
-    temperatureChart =
-      new Chart(canvas, {
-        type: "line",
-
-        data: {
-          labels: [
-            "1","2","3","4",
-            "5","6","7","8"
-          ],
-
-          datasets: [{
-            label: "Test",
-
-            data:
-              temperatures,
-
-            borderColor:
-              "red"
-          }]
-        }
-      });
-
-    console.log(
-      "TEMPERATURE CHART CREATED"
-    );
-
-  } catch (error) {
-
-    console.error(
-      "CHART ERROR",
-      error
-    );
-  }
-}
-  console.log(
-    "Temperature chart created"
-  );
-
-} catch (error) {
-
-  console.error(
-    "Temperature chart error",
-    error
-  );
-}
-  
-  if (!canvas) return;
-
-  const labels =
-    getLabels(forecast);
+  const labels = getLabels(forecast);
 
   const temperatures =
     forecast.list
@@ -123,34 +54,17 @@ function renderTemperatureChart(forecast) {
   temperatureChart =
     new Chart(canvas, {
       type: "line",
-
       data: {
         labels,
-
-        datasets: [
-          {
-            label:
-              "Temperature (°C)",
-
-            data:
-              temperatures,
-
-            borderColor:
-              "#4facfe",
-
-            backgroundColor:
-              "rgba(79,172,254,0.2)",
-
-            fill: true,
-
-            tension: 0.4
-          }
-        ]
-      },
-
-      options: {
-        responsive: true,
-        maintainAspectRatio: false
+        datasets: [{
+          label: "Temperature (°C)",
+          data: temperatures,
+          borderColor: "#4facfe",
+          backgroundColor:
+            "rgba(79,172,254,0.2)",
+          fill: true,
+          tension: 0.4
+        }]
       }
     });
 }
@@ -158,14 +72,8 @@ function renderTemperatureChart(forecast) {
 function renderHumidityChart(forecast) {
 
   const canvas =
-    document.getElementById(
-      "humidityChart"
-    );
+    document.getElementById("humidityChart");
 
-   console.log(
-  "HUMIDITY",
-   humidityChart
-     
   if (!canvas) return;
 
   const labels =
@@ -185,34 +93,17 @@ function renderHumidityChart(forecast) {
   humidityChart =
     new Chart(canvas, {
       type: "line",
-
       data: {
         labels,
-
-        datasets: [
-          {
-            label:
-              "Humidity (%)",
-
-            data:
-              humidity,
-
-            borderColor:
-              "#10b981",
-
-            backgroundColor:
-              "rgba(16,185,129,0.2)",
-
-            fill: true,
-
-            tension: 0.4
-          }
-        ]
-      },
-
-      options: {
-        responsive: true,
-        maintainAspectRatio: false
+        datasets: [{
+          label: "Humidity (%)",
+          data: humidity,
+          borderColor: "#10b981",
+          backgroundColor:
+            "rgba(16,185,129,0.2)",
+          fill: true,
+          tension: 0.4
+        }]
       }
     });
 }
@@ -220,9 +111,7 @@ function renderHumidityChart(forecast) {
 function renderRainfallChart(forecast) {
 
   const canvas =
-    document.getElementById(
-      "rainChart"
-    );
+    document.getElementById("rainChart");
 
   if (!canvas) return;
 
@@ -233,8 +122,7 @@ function renderRainfallChart(forecast) {
     forecast.list
       .slice(0, 8)
       .map(item =>
-        item.rain?.["3h"] || 0
-      );
+        item.rain?.["3h"] || 0);
 
   if (rainfallChart) {
     rainfallChart.destroy();
@@ -243,27 +131,14 @@ function renderRainfallChart(forecast) {
   rainfallChart =
     new Chart(canvas, {
       type: "bar",
-
       data: {
         labels,
-
-        datasets: [
-          {
-            label:
-              "Rainfall (mm)",
-
-            data:
-              rainfall,
-
-            backgroundColor:
-              "#00bcd4"
-          }
-        ]
-      },
-
-      options: {
-        responsive: true,
-        maintainAspectRatio: false
+        datasets: [{
+          label: "Rainfall (mm)",
+          data: rainfall,
+          backgroundColor:
+            "#00bcd4"
+        }]
       }
     });
 }
