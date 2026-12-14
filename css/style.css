@@ -223,3 +223,12 @@ canvas {
   border-radius: 10px;
   background: rgba(79,172,254,.1);
 }
+
+.chart-card {
+  min-height: 320px;
+}
+
+.chart-card canvas {
+  width: 100% !important;
+  height: 250px !important;
+}
