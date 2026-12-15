@@ -47,8 +47,6 @@ A modern, responsive weather dashboard that provides real-time weather condition
 - OpenWeather API integration
 - Serverless API routes
 
----
-
 # Tech Stack
 
 ## Frontend
@@ -175,6 +173,23 @@ Deploy directly to:
 - Push notifications
 
 ---
+🌦 Current Weather
+📅 5-Day Forecast
+📊 Temperature, Humidity & Rainfall Charts
+🌫 AQI Monitoring
+⚠ Weather Alerts
+🔔 Browser Notifications
+🤖 AI Weather Assistant
+📈 Weather Analytics
+🕒 Weather History
+🌍 Multi-City Comparison
+📄 PDF Weather Reports
+⭐ Favorite Cities
+🕒 Recent Searches
+🔐 Microsoft Authentication
+📱 Progressive Web App (PWA)
+🗺 Interactive Weather Maps
+🌡 Unit Conversion (°C/°F)
 
 # Contributing
 
