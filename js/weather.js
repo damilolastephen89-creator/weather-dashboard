@@ -8,6 +8,9 @@ import { updateMap } from "./map.js";
 import { getUnit } from "./units.js";
 import { updateHistory } from "./history.js";
 import { updateAnalytics } from "./analytics.js";
+import {
+  recordWeatherSearch
+} from "./user-dashboard.js";
 
 export async function fetchWeather(city) {
   try {
@@ -106,6 +109,8 @@ export async function fetchWeatherByCoords(lat, lon) {
 
     const data = await response.json();
 
+    recordWeatherSearch(data.current.name);
+    
     updateCurrent(data.current);
 
 renderForecast(data.forecast);
