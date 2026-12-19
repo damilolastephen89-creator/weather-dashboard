@@ -13,6 +13,11 @@ import { initializeMap } from "./map.js";
 import { initializeUnits } from "./units.js";
 
 import {
+  initializeUserDashboard,
+  renderUserDashboard
+} from "./user-dashboard.js";
+
+import {
   enableNotifications
 } from "./notifications.js";
 
@@ -47,6 +52,7 @@ document.addEventListener(
     initializePWA();
     initializeMap();
     initializeAssistant();
+    initializeUserDashboard();
     
     renderUser();
 
