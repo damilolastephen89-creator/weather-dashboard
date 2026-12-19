@@ -1,6 +1,10 @@
 import { jsPDF }
 from "jspdf";
 
+import {
+  recordReportDownload
+} from "./user-dashboard.js";
+
 export function exportWeatherReport(
   data,
   airData,
@@ -110,3 +114,5 @@ export function exportWeatherReport(
     `Weather_Report_${data.name}.pdf`
   );
 }
+
+recordReportDownload();
