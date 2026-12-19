@@ -1,5 +1,7 @@
 // Weather Dashboard v10 - User Dashboard
 
+import { getUserKey } from "./user-storage.js";
+
 function getUser() {
   try {
     return JSON.parse(localStorage.getItem("weatherUser"));
@@ -75,6 +77,8 @@ export function renderUserDashboard() {
 
   const unit = localStorage.getItem("unit") || "metric";
 
+  const unit = getUserData("unit", "metric");
+  
   const notifications =
     "Notification" in window &&
     Notification.permission === "granted"
