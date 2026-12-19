@@ -1,82 +1,54 @@
 import { fetchWeather } from "./weather.js";
 
+import {
+  getUserData,
+  saveUserData
+} from "./user-storage.js";
+
 export function initializeRecentSearches() {
   renderRecentSearches();
 }
 
 export function saveRecentSearch(city) {
+  if (!city) return;
 
-  if (!city) {
-    return;
-  }
+  let recent = getUserData("recentSearches");
 
-  let recent =
-    JSON.parse(
-      localStorage.getItem(
-        "recentSearches"
-      )
-    ) || [];
-
-  recent =
-    recent.filter(
-      item => item !== city
-    );
+  recent = recent.filter(
+    item => item.toLowerCase() !== city.toLowerCase()
+  );
 
   recent.unshift(city);
 
-  recent =
-    recent.slice(0, 5);
-
-  localStorage.setItem(
+  saveUserData(
     "recentSearches",
-    JSON.stringify(recent)
+    recent.slice(0, 5)
   );
 
   renderRecentSearches();
 }
 
 export function renderRecentSearches() {
-
   const container =
-    document.getElementById(
-      "recentSearchesList"
-    );
+    document.getElementById("recentSearchesList");
 
-  if (!container) {
-    return;
-  }
+  if (!container) return;
 
-  container.innerHTML = "";
+  container.replaceChildren();
 
-  const recent =
-    JSON.parse(
-      localStorage.getItem(
-        "recentSearches"
-      )
-    ) || [];
+  const recent = getUserData("recentSearches");
 
   recent.forEach(city => {
+    const button = document.createElement("button");
 
-    const button =
-      document.createElement(
-        "button"
-      );
+    button.type = "button";
+    button.className = "recent-city";
+    button.textContent = city;
 
-    button.textContent =
-      city;
+    button.addEventListener("click", () => {
+      fetchWeather(city);
+    });
 
-    button.className =
-      "recent-city";
-
-    button.addEventListener(
-      "click",
-      async () => {
-        await fetchWeather(city);
-      }
-    );
-
-    container.appendChild(
-      button
-    );
+    container.appendChild(button);
   });
 }
