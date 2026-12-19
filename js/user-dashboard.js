@@ -1,103 +1,148 @@
-// Weather Dashboard v10 - User Dashboard
+import {
+  getUserKey,
+  getUserData
+} from "./user-storage.js";
 
-import { getUserKey } from "./user-storage.js";
-
+// Get current Microsoft user
 function getUser() {
   try {
-    return JSON.parse(localStorage.getItem("weatherUser"));
+    return JSON.parse(
+      localStorage.getItem("weatherUser")
+    );
   } catch {
     return null;
   }
 }
 
-function storageKey(name) {
-  const user = getUser();
-  return user?.homeAccountId
-    ? `${name}_${user.homeAccountId}`
-    : name;
-}
+// Update dashboard text
+function setText(id, value) {
+  const element = document.getElementById(id);
 
-function readJSON(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || [];
-  } catch {
-    return [];
+  if (element) {
+    element.textContent = String(value);
   }
 }
 
-function setText(id, value) {
-  const element = document.getElementById(id);
-  if (element) element.textContent = String(value);
-}
-
+// Initialize dashboard
 export function initializeUserDashboard() {
   renderUserDashboard();
 }
 
+// Count successful weather searches
 export function recordWeatherSearch(city) {
   if (!city) return;
 
-  const key = storageKey("searchCount");
-  const count = Number(localStorage.getItem(key)) || 0;
+  const countKey = getUserKey("searchCount");
+  const lastKey = getUserKey("lastSearch");
 
-  localStorage.setItem(key, String(count + 1));
-  localStorage.setItem(storageKey("lastSearch"), city);
+  const count =
+    Number(localStorage.getItem(countKey)) || 0;
+
+  localStorage.setItem(
+    countKey,
+    String(count + 1)
+  );
+
+  localStorage.setItem(lastKey, city);
 
   renderUserDashboard();
 }
 
+// Count exported PDF reports
 export function recordReportDownload() {
-  const key = storageKey("reportCount");
-  const count = Number(localStorage.getItem(key)) || 0;
+  const key = getUserKey("reportCount");
 
-  localStorage.setItem(key, String(count + 1));
+  const count =
+    Number(localStorage.getItem(key)) || 0;
+
+  localStorage.setItem(
+    key,
+    String(count + 1)
+  );
 
   renderUserDashboard();
 }
 
+// Render personalized dashboard
 export function renderUserDashboard() {
-  const dashboard = document.getElementById("userDashboard");
+  const dashboard =
+    document.getElementById("userDashboard");
+
   if (!dashboard) return;
 
   const user = getUser();
+
   dashboard.hidden = !user;
 
   if (!user) return;
 
-  const favorites = readJSON(storageKey("favorites"));
+  // User information
+  const name =
+    user.name || user.username || "User";
 
+  // Favorite cities
+  const favorites =
+    getUserData("favorites", []);
+
+  // Search statistics
   const searches =
-    Number(localStorage.getItem(storageKey("searchCount"))) || 0;
+    Number(
+      localStorage.getItem(
+        getUserKey("searchCount")
+      )
+    ) || 0;
 
+  // Report statistics
   const reports =
-    Number(localStorage.getItem(storageKey("reportCount"))) || 0;
+    Number(
+      localStorage.getItem(
+        getUserKey("reportCount")
+      )
+    ) || 0;
 
+  // Last searched city
   const lastSearch =
-    localStorage.getItem(storageKey("lastSearch")) || "None";
+    localStorage.getItem(
+      getUserKey("lastSearch")
+    ) || "None";
 
-  const unit = localStorage.getItem("unit") || "metric";
+  // User temperature preference
+  const unit =
+    getUserData("unit", "metric");
 
-  const unit = getUserData("unit", "metric");
-  
+  // Notification permission
   const notifications =
     "Notification" in window &&
     Notification.permission === "granted"
       ? "Enabled"
       : "Not enabled";
 
+  // Update dashboard
   setText(
     "dashboardWelcome",
-    `Welcome back, ${user.name || user.username || "User"}!`
+    `Welcome back, ${name}!`
   );
 
   setText(
     "dashboardFavorites",
-    Array.isArray(favorites) ? favorites.length : 0
+    Array.isArray(favorites)
+      ? favorites.length
+      : 0
   );
 
   setText("dashboardSearches", searches);
+
   setText("dashboardReports", reports);
+
   setText("dashboardLastSearch", lastSearch);
-  setText("dashboardUnit", unit === "metric" ? "°C" : "°F");
-  setText("dashboardNotifications", notifications);
+
+  setText(
+    "dashboardUnit",
+    unit === "metric" ? "°C" : "°F"
+  );
+
+  setText(
+    "dashboardNotifications",
+    notifications
+  );
 }
