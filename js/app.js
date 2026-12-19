@@ -1,13 +1,6 @@
-import {
-  fetchWeather,
-  fetchWeatherByCoords
-} from "./weather.js";
+import { fetchWeather, fetchWeatherByCoords } from "./weather.js";
 
-import {
-  initializeUserDashboard,
-  renderUserDashboard
-} from "./user-dashboard.js";
-
+import { initializeUserDashboard } from "./user-dashboard.js";
 import { initializeTheme } from "./theme.js";
 import { initializeModal } from "./modal.js";
 import { initializeGeolocation } from "./geolocation.js";
@@ -16,169 +9,141 @@ import { initializeRecentSearches } from "./recent-searches.js";
 import { initializePWA } from "./pwa.js";
 import { initializeMap } from "./map.js";
 import { initializeUnits } from "./units.js";
+import { initializeAssistant } from "./assistant.js";
 
-import {
-  enableNotifications
-} from "./notifications.js";
+import { enableNotifications } from "./notifications.js";
 
-import {
-  login,
-  logout,
-  renderUser
-} from "./auth.js";
+import { login, logout, renderUser } from "./auth.js";
 
-import {
-  compareCities
-} from "./comparison.js";
+import { compareCities } from "./comparison.js";
 
-import {
-  exportWeatherReport
-} from "./pdf-export.js";
+import { exportWeatherReport } from "./pdf-export.js";
 
-import {
-  initializeAssistant
-} from "./assistant.js";
+// Initialize Weather Dashboard
+document.addEventListener("DOMContentLoaded", async () => {
 
-document.addEventListener(
-  "DOMContentLoaded",
-  async () => {
+  console.log("Weather Dashboard initializing...");
 
-    initializeTheme();
-    initializeModal();
-    initializeGeolocation();
-    initializeFavorites();
-    initializeUnits();
-    initializeRecentSearches();
-    initializePWA();
-    initializeMap();
-    initializeAssistant();
-    initializeUserDashboard();
-    
-    renderUser();
+  // Initialize dashboard features
+  initializeTheme();
+  initializeModal();
+  initializeGeolocation();
+  initializeFavorites();
+  initializeUnits();
+  initializeRecentSearches();
+  initializePWA();
+  initializeMap();
+  initializeAssistant();
 
-    document
-      .getElementById(
-        "enableNotifications"
-      )
-      ?.addEventListener(
-        "click",
-        enableNotifications
-      );
+  // Initialize personalized dashboard
+  initializeUserDashboard();
 
-    document
-      .getElementById(
-        "compareBtn"
-      )
-      ?.addEventListener(
-        "click",
-        compareCities
-      );
+  // Display Microsoft account information
+  renderUser();
 
-    document
-      .getElementById(
-        "exportPdfBtn"
-      )
-      ?.addEventListener(
-        "click",
-        () => {
+  // Browser notifications
+  const notificationBtn =
+    document.getElementById("enableNotifications");
 
-          exportWeatherReport(
-            window.currentWeatherData,
-            window.currentAirData,
-            window.currentAlerts || []
-          );
-
-        }
-      );
-
-    document
-      .getElementById(
-        "loginBtn"
-      )
-      ?.addEventListener(
-        "click",
-        () => {
-
-          const user =
-            localStorage.getItem(
-              "weatherUser"
-            );
-
-          if (user) {
-            logout();
-          } else {
-            login();
-          }
-
-        }
-      );
-
-    const searchBtn =
-      document.getElementById(
-        "searchBtn"
-      );
-
-    if (searchBtn) {
-
-      searchBtn.addEventListener(
-        "click",
-        async () => {
-
-          const city =
-            document
-              .getElementById(
-                "cityInput"
-              )
-              .value
-              .trim();
-
-          if (!city) {
-            return;
-          }
-
-          await fetchWeather(
-            city
-          );
-
-        }
-      );
-    }
-
-    if (
-      navigator.geolocation
-    ) {
-
-      navigator.geolocation
-        .getCurrentPosition(
-
-          async (
-            position
-          ) => {
-
-            await fetchWeatherByCoords(
-              position.coords.latitude,
-              position.coords.longitude
-            );
-
-          },
-
-          async () => {
-
-            await fetchWeather(
-              "Lagos"
-            );
-
-          }
-
-        );
-
-    } else {
-
-      await fetchWeather(
-        "Lagos"
-      );
-
-    }
-
+  if (notificationBtn) {
+    notificationBtn.addEventListener(
+      "click",
+      enableNotifications
+    );
   }
-);
+
+  // Multi-city comparison
+  const compareBtn =
+    document.getElementById("compareBtn");
+
+  if (compareBtn) {
+    compareBtn.addEventListener(
+      "click",
+      compareCities
+    );
+  }
+
+  // PDF weather report
+  const exportBtn =
+    document.getElementById("exportPdfBtn");
+
+  if (exportBtn) {
+    exportBtn.addEventListener("click", () => {
+
+      const weather = window.currentWeatherData;
+      const air = window.currentAirData;
+      const alerts = window.currentAlerts || [];
+
+      if (!weather) {
+        alert("Please load weather data before exporting.");
+        return;
+      }
+
+      exportWeatherReport(weather, air, alerts);
+    });
+  }
+
+  // Microsoft authentication
+  const loginBtn =
+    document.getElementById("loginBtn");
+
+  if (loginBtn) {
+    loginBtn.addEventListener("click", async () => {
+
+      try {
+        const user =
+          localStorage.getItem("weatherUser");
+
+        if (user) {
+          await logout();
+        } else {
+          await login();
+        }
+
+      } catch (error) {
+        console.error("Authentication error:", error);
+      }
+    });
+  }
+
+  // City search
+  const searchBtn =
+    document.getElementById("searchBtn");
+
+  const cityInput =
+    document.getElementById("cityInput");
+
+  if (searchBtn && cityInput) {
+
+    searchBtn.addEventListener("click", async () => {
+
+      const city = cityInput.value.trim();
+
+      if (!city) {
+        alert("Please enter a city name.");
+        return;
+      }
+
+      await fetchWeather(city);
+    });
+
+    // Search when Enter is pressed
+    cityInput.addEventListener("keydown", async (event) => {
+
+      if (event.key === "Enter") {
+        event.preventDefault();
+        searchBtn.click();
+      }
+    });
+  }
+
+  // Load default weather
+  try {
+    await fetchWeather("Lagos");
+  } catch (error) {
+    console.error("Default weather loading error:", error);
+  }
+
+  console.log("Weather Dashboard initialized successfully.");
+
+});
