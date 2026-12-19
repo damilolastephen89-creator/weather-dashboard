@@ -1,106 +1,73 @@
+import { fetchWeather } from "./weather.js";
+
+import {
+  getUserData,
+  saveUserData
+} from "./user-storage.js";
+
 export function initializeFavorites() {
-  renderFavorites();
-
   const button =
-    document.getElementById(
-      "saveFavoriteBtn"
-    );
+    document.getElementById("saveFavoriteBtn");
 
-  if (!button) {
-    return;
+  if (button) {
+    button.addEventListener("click", saveCurrentCity);
   }
 
-  button.addEventListener(
-    "click",
-    saveCurrentCity
-  );
+  renderFavorites();
 }
 
 export function saveCurrentCity() {
-
   const city =
-    document.getElementById(
-      "cityName"
-    ).textContent;
+    document.getElementById("cityName")
+      ?.textContent.trim();
 
-  if (!city) {
-    return;
-  }
+  if (!city) return;
 
-  let favorites =
-    JSON.parse(
-      localStorage.getItem(
-        "favorites"
-      )
-    ) || [];
+  const favorites = getUserData("favorites");
 
-  if (
-    !favorites.includes(city)
-  ) {
-
+  if (!favorites.some(
+    item => item.toLowerCase() === city.toLowerCase()
+  )) {
     favorites.push(city);
-
-    localStorage.setItem(
-      "favorites",
-      JSON.stringify(
-        favorites
-      )
-    );
-
-    renderFavorites();
+    saveUserData("favorites", favorites);
   }
+
+  renderFavorites();
+}
+
+export function removeFavorite(city) {
+  const favorites = getUserData("favorites");
+
+  const updated = favorites.filter(
+    item => item !== city
+  );
+
+  saveUserData("favorites", updated);
+
+  renderFavorites();
 }
 
 export function renderFavorites() {
-
   const container =
-    document.getElementById(
-      "favoritesList"
-    );
+    document.getElementById("favoritesList");
 
-  if (!container) {
-    return;
-  }
+  if (!container) return;
 
-  container.innerHTML = "";
+  container.replaceChildren();
 
-  const favorites =
-    JSON.parse(
-      localStorage.getItem(
-        "favorites"
-      )
-    ) || [];
+  const favorites = getUserData("favorites");
 
   favorites.forEach(city => {
+    const button = document.createElement("button");
 
-    const button =
-      document.createElement(
-        "button"
-      );
+    button.type = "button";
+    button.className = "favorite-city";
+    button.textContent = city;
 
-    button.textContent =
-      city;
+    button.addEventListener("click", () => {
+      fetchWeather(city);
+    });
 
-    button.className =
-      "favorite-city";
-
-    button.addEventListener(
-      "click",
-      async () => {
-
-        const module =
-          await import(
-            "./weather.js"
-          );
-
-        await module.fetchWeather(
-          city
-        );
-      }
-    );
-
-    container.appendChild(
-      button
-    );
+    container.appendChild(button);
   });
 }
