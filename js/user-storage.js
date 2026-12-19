@@ -1,8 +1,8 @@
+// Weather Dashboard v10.1 - User Storage
+
 export function getCurrentUser() {
   try {
-    return JSON.parse(
-      localStorage.getItem("weatherUser")
-    );
+    return JSON.parse(localStorage.getItem("weatherUser"));
   } catch {
     return null;
   }
@@ -11,27 +11,30 @@ export function getCurrentUser() {
 export function getUserKey(name) {
   const user = getCurrentUser();
 
-  if (user?.homeAccountId) {
-    return `${name}_${user.homeAccountId}`;
-  }
-
-  return name;
+  return user?.homeAccountId
+    ? `${name}_${user.homeAccountId}`
+    : name;
 }
 
 export function getUserData(name, fallback = []) {
   try {
-    const key = getUserKey(name);
-    const value = localStorage.getItem(key);
+    const value = localStorage.getItem(getUserKey(name));
 
-    return value ? JSON.parse(value) : fallback;
+    return value === null
+      ? fallback
+      : JSON.parse(value);
   } catch {
     return fallback;
   }
 }
 
 export function saveUserData(name, value) {
-  localStorage.setItem(
-    getUserKey(name),
-    JSON.stringify(value)
-  );
+  try {
+    localStorage.setItem(
+      getUserKey(name),
+      JSON.stringify(value)
+    );
+  } catch (error) {
+    console.error("Unable to save user data:", error);
+  }
 }
