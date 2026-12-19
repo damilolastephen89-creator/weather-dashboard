@@ -2,6 +2,10 @@ import {
   PublicClientApplication
 } from "@azure/msal-browser";
 
+import {
+  renderUserDashboard
+} from "./user-dashboard.js";
+
 console.log("AUTH LOADED");
 
 const msalConfig = {
@@ -45,6 +49,8 @@ export async function login() {
 
     renderUser();
 
+    renderUserDashboard();
+    
   } catch (error) {
 
     console.error(
