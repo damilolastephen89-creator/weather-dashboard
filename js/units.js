@@ -1,58 +1,49 @@
-let currentUnit =
-  localStorage.getItem("unit")
-  || "metric";
+import {
+  getUserData,
+  saveUserData
+} from "./user-storage.js";
+
+let currentUnit = "metric";
 
 export function getUnit() {
   return currentUnit;
 }
 
 export function initializeUnits() {
+  currentUnit = getUserData("unit", "metric");
+
+  updateUnitButton();
 
   const button =
-    document.getElementById(
-      "unitToggle"
-    );
+    document.getElementById("unitToggle");
 
-  if (!button) {
-    return;
-  }
+  if (!button) return;
 
-  updateButton();
+  button.addEventListener("click", () => {
+    currentUnit =
+      currentUnit === "metric"
+        ? "imperial"
+        : "metric";
 
-  button.addEventListener(
-    "click",
-    () => {
+    saveUserData("unit", currentUnit);
 
-      currentUnit =
-        currentUnit === "metric"
-          ? "imperial"
-          : "metric";
+    updateUnitButton();
 
-      localStorage.setItem(
-        "unit",
-        currentUnit
-      );
-
-      updateButton();
-
-      location.reload();
-    }
-  );
+    location.reload();
+  });
 }
 
-function updateButton() {
+export function refreshUserUnits() {
+  currentUnit = getUserData("unit", "metric");
+  updateUnitButton();
+}
 
+function updateUnitButton() {
   const button =
-    document.getElementById(
-      "unitToggle"
-    );
+    document.getElementById("unitToggle");
 
-  if (!button) {
-    return;
-  }
+  if (!button) return;
 
   button.textContent =
-    currentUnit === "metric"
-      ? "°C"
-      : "°F";
+    currentUnit === "metric" ? "°C" : "°F";
 }
