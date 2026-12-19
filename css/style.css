@@ -232,3 +232,74 @@ canvas {
   width: 100% !important;
   height: 250px !important;
 }
+
+.user-dashboard {
+  margin: 30px 0;
+  padding: 24px;
+  background: var(--card-bg, #ffffff);
+  border-radius: 16px;
+}
+
+.user-dashboard[hidden] {
+  display: none;
+}
+
+#dashboardWelcome {
+  margin: 15px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.dashboard-card {
+  padding: 20px;
+  border-radius: 12px;
+  background: #eef6ff;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-card h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.dashboard-card p {
+  font-size: 25px;
+  font-weight: bold;
+  color: #2563eb;
+}
+
+.dark-mode .user-dashboard {
+  background: #1e293b;
+}
+
+.dark-mode .dashboard-card {
+  background: #334155;
+  color: white;
+}
+
+.dark-mode .dashboard-card p {
+  color: #93c5fd;
+}
+
+@media (max-width: 600px) {
+  .user-dashboard {
+    padding: 15px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .dashboard-card {
+    padding: 14px;
+  }
+}
