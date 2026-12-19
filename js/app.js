@@ -3,6 +3,11 @@ import {
   fetchWeatherByCoords
 } from "./weather.js";
 
+import {
+  initializeUserDashboard,
+  renderUserDashboard
+} from "./user-dashboard.js";
+
 import { initializeTheme } from "./theme.js";
 import { initializeModal } from "./modal.js";
 import { initializeGeolocation } from "./geolocation.js";
@@ -11,11 +16,6 @@ import { initializeRecentSearches } from "./recent-searches.js";
 import { initializePWA } from "./pwa.js";
 import { initializeMap } from "./map.js";
 import { initializeUnits } from "./units.js";
-
-import {
-  initializeUserDashboard,
-  renderUserDashboard
-} from "./user-dashboard.js";
 
 import {
   enableNotifications
