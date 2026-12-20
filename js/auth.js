@@ -1,5 +1,10 @@
 import { PublicClientApplication } from "@azure/msal-browser";
 
+import {
+  PublicClientApplication,
+  InteractionRequiredAuthError
+} from "@azure/msal-browser";
+
 import { renderUserDashboard } from "./user-dashboard.js";
 import { renderFavorites } from "./favorites.js";
 import { renderRecentSearches } from "./recent-searches.js";
@@ -118,5 +123,45 @@ export function renderUser() {
     if (loginBtn) {
       loginBtn.textContent = "🔐 Sign in with Microsoft";
     }
+  }
+}
+
+export async function getGraphToken() {
+  await msalReady;
+
+  const saved = JSON.parse(
+    localStorage.getItem("weatherUser") || "null"
+  );
+
+  const account = saved?.homeAccountId
+    ? msalInstance.getAccount({
+        homeAccountId: saved.homeAccountId
+      })
+    : null;
+
+  if (!account) {
+    throw new Error("Please sign in with Microsoft first.");
+  }
+
+  const request = {
+    scopes: ["Files.ReadWrite.AppFolder"],
+    account
+  };
+
+  try {
+    const result =
+      await msalInstance.acquireTokenSilent(request);
+
+    return result.accessToken;
+
+  } catch (error) {
+    if (!(error instanceof InteractionRequiredAuthError)) {
+      throw error;
+    }
+
+    const result =
+      await msalInstance.acquireTokenPopup(request);
+
+    return result.accessToken;
   }
 }
