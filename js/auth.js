@@ -34,9 +34,12 @@ export async function login() {
     await msalReady;
 
     const response = await msalInstance.loginPopup({
-      scopes: ["User.Read"]
-    });
-
+  scopes: [
+    "User.Read",
+    "Files.ReadWrite.AppFolder"
+  ]
+});
+    
     if (!response.account) {
       throw new Error("Microsoft account not found.");
     }
@@ -138,28 +141,34 @@ export async function getGraphToken() {
     : null;
 
   if (!account) {
-    throw new Error("Please sign in with Microsoft first.");
+    throw new Error(
+      "Please sign in with Microsoft first."
+    );
   }
-
-  const request = {
-    scopes: ["Files.ReadWrite.AppFolder"],
-    account
-  };
 
   try {
     const result =
-      await msalInstance.acquireTokenSilent(request);
+      await msalInstance.acquireTokenSilent({
+        scopes: ["Files.ReadWrite.AppFolder"],
+        account
+      });
 
     return result.accessToken;
 
   } catch (error) {
-    if (!(error instanceof InteractionRequiredAuthError)) {
-      throw error;
+    console.error(
+      "Graph token acquisition failed:",
+      error
+    );
+
+    if (
+      error instanceof InteractionRequiredAuthError
+    ) {
+      throw new Error(
+        "OneDrive permission is required. Sign out and sign in again to grant access."
+      );
     }
 
-    const result =
-      await msalInstance.acquireTokenPopup(request);
-
-    return result.accessToken;
+    throw error;
   }
 }
