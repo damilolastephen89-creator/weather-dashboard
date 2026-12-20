@@ -27,6 +27,49 @@ import {
 // Initialize Weather Dashboard
 document.addEventListener("DOMContentLoaded", async () => {
 
+  const cloudStatus =
+  document.getElementById("cloudSyncStatus");
+
+document.getElementById("saveCloudBtn")
+  ?.addEventListener("click", async () => {
+    try {
+      if (cloudStatus) cloudStatus.textContent = "Saving...";
+
+      await saveToCloud();
+
+      if (cloudStatus) {
+        cloudStatus.textContent = "✅ Saved to OneDrive!";
+      }
+    } catch (error) {
+      console.error("Cloud save error:", error);
+
+      if (cloudStatus) {
+        cloudStatus.textContent = `❌ ${error.message}`;
+      }
+    }
+  });
+
+document.getElementById("restoreCloudBtn")
+  ?.addEventListener("click", async () => {
+    try {
+      if (cloudStatus) cloudStatus.textContent = "Restoring...";
+
+      await restoreFromCloud();
+
+      if (cloudStatus) {
+        cloudStatus.textContent = "✅ Preferences restored!";
+      }
+
+      location.reload();
+    } catch (error) {
+      console.error("Cloud restore error:", error);
+
+      if (cloudStatus) {
+        cloudStatus.textContent = `❌ ${error.message}`;
+      }
+    }
+  });
+  
   console.log("Weather Dashboard initializing...");
 
   // Initialize dashboard features
