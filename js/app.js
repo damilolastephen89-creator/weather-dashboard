@@ -19,6 +19,11 @@ import { compareCities } from "./comparison.js";
 
 import { exportWeatherReport } from "./pdf-export.js";
 
+import {
+  saveToCloud,
+  restoreFromCloud
+} from "./cloud-sync.js";
+
 // Initialize Weather Dashboard
 document.addEventListener("DOMContentLoaded", async () => {
 
