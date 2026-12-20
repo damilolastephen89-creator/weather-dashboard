@@ -1,5 +1,3 @@
-import { PublicClientApplication } from "@azure/msal-browser";
-
 import {
   PublicClientApplication,
   InteractionRequiredAuthError
