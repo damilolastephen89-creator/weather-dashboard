@@ -134,12 +134,16 @@ export async function getGraphToken() {
     localStorage.getItem("weatherUser") || "null"
   );
 
-  const account = saved?.homeAccountId
-    ? msalInstance.getAccount({
-        homeAccountId: saved.homeAccountId
-      })
-    : null;
+  const accounts = msalInstance.getAllAccounts();
 
+const account = accounts.find(
+  item =>
+    item.homeAccountId === saved?.homeAccountId
+) || null;
+
+  console.log("MSAL accounts found:", accounts.length);
+console.log("Matching account:", Boolean(account));
+  
   if (!account) {
     throw new Error(
       "Please sign in with Microsoft first."
