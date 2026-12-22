@@ -13,12 +13,21 @@ const msalConfig = {
     clientId: "906a9078-7791-4d2d-aad5-d3521a67022e",
     authority: "https://login.microsoftonline.com/common",
     redirectUri: window.location.origin
+  },
+  cache: {
+    cacheLocation: "localStorage",
+    storeAuthStateInCookie: false
   }
 };
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
 const msalReady = msalInstance.initialize();
+
+console.log(
+  "MSAL accounts found:",
+  msalInstance.getAllAccounts().length
+);
 
 // Refresh personalized features
 function refreshPersonalization() {
