@@ -137,6 +137,7 @@ export function renderUser() {
 }
 
 export async function getGraphToken() {
+  // Wait until MSAL is initialized
   await msalReady;
 
   const saved = JSON.parse(
@@ -145,19 +146,23 @@ export async function getGraphToken() {
 
   const accounts = msalInstance.getAllAccounts();
 
-const account = accounts.find(
-  item =>
-    item.homeAccountId === saved?.homeAccountId
-) || null;
+  const account = accounts.find(
+    item => item.homeAccountId === saved?.homeAccountId
+  );
 
-  console.log("MSAL accounts found:", accounts.length);
-console.log("Matching account:", Boolean(account));
-  
   if (!account) {
-    throw new Error(
-      "Please sign in with Microsoft first."
-    );
+    throw new Error("Please sign in with Microsoft first.");
   }
+
+  const request = {
+    scopes: ["Files.ReadWrite.AppFolder"],
+    account
+  };
+
+  const result = await msalInstance.acquireTokenSilent(request);
+
+  return result.accessToken;
+}
 
   try {
     const result =
