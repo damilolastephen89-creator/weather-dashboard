@@ -8,7 +8,6 @@ import { renderFavorites } from "./favorites.js";
 import { renderRecentSearches } from "./recent-searches.js";
 import { refreshUserUnits } from "./units.js";
 
-// Microsoft configuration
 const msalConfig = {
   auth: {
     clientId: "906a9078-7791-4d2d-aad5-d3521a67022e",
@@ -21,12 +20,19 @@ const msalConfig = {
   }
 };
 
-// Initialize MSAL once
 const msalInstance = new PublicClientApplication(msalConfig);
-
 const msalReady = msalInstance.initialize();
 
-// Refresh personalized dashboard
+function getSavedUser() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("weatherUser") || "null"
+    );
+  } catch {
+    return null;
+  }
+}
+
 function refreshPersonalization() {
   renderFavorites();
   renderRecentSearches();
@@ -34,7 +40,6 @@ function refreshPersonalization() {
   renderUserDashboard();
 }
 
-// Save account profile without storing tokens
 function saveAccount(account) {
   localStorage.setItem(
     "weatherUser",
@@ -46,7 +51,6 @@ function saveAccount(account) {
   );
 }
 
-// Microsoft Login
 export async function login() {
   try {
     await msalReady;
@@ -63,6 +67,7 @@ export async function login() {
     }
 
     saveAccount(response.account);
+    msalInstance.setActiveAccount(response.account);
 
     renderUser();
     refreshPersonalization();
@@ -74,9 +79,83 @@ export async function login() {
   }
 }
 
-// Microsoft Logout
 export async function logout() {
   try {
     await msalReady;
 
-    const saved
+    const saved = getSavedUser();
+
+    const account = msalInstance.getAllAccounts().find(
+      item => item.homeAccountId === saved?.homeAccountId
+    );
+
+    if (account) {
+      await msalInstance.logoutPopup({
+        account,
+        postLogoutRedirectUri: window.location.origin
+      });
+    }
+
+    localStorage.removeItem("weatherUser");
+
+    renderUser();
+    refreshPersonalization();
+
+    console.log("Microsoft Logout Successful");
+
+  } catch (error) {
+    console.error("Microsoft Logout Error:", error);
+  }
+}
+
+export function renderUser() {
+  const user = getSavedUser();
+
+  const userInfo = document.getElementById("userInfo");
+  const loginBtn = document.getElementById("loginBtn");
+
+  if (userInfo) {
+    userInfo.textContent = user
+      ? `👤 ${user.name || user.username || "User"}`
+      : "";
+  }
+
+  if (loginBtn) {
+    loginBtn.textContent = user
+      ? "Sign Out"
+      : "🔐 Sign in with Microsoft";
+  }
+}
+
+export async function getGraphToken() {
+  await msalReady;
+
+  const saved = getSavedUser();
+
+  const account = msalInstance.getAllAccounts().find(
+    item => item.homeAccountId === saved?.homeAccountId
+  );
+
+  if (!account) {
+    throw new Error("Please sign in with Microsoft first.");
+  }
+
+  try {
+    const result = await msalInstance.acquireTokenSilent({
+      scopes: ["Files.ReadWrite.AppFolder"],
+      account
+    });
+
+    return result.accessToken;
+
+  } catch (error) {
+    if (error instanceof InteractionRequiredAuthError) {
+      throw new Error(
+        "OneDrive permission required. Please sign out and sign in again to grant access."
+      );
+    }
+
+    console.error("Graph Token Error:", error);
+    throw error;
+  }
+}
