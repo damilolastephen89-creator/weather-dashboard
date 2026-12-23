@@ -17,7 +17,7 @@ export async function fetchWeather(city) {
     const response = await fetch(
       `/api/weather?city=${encodeURIComponent(city)}`
     );
-
+    
     if (!response.ok) {
       throw new Error(`Weather request failed: ${response.status}`);
     }
@@ -42,7 +42,8 @@ renderCharts(data.forecast);
     
 window.currentWeatherData = data.current;
 window.currentAirData = data.air;
-
+window.currentForecastData = data.forecast;
+    
 updateMap(
   data.current.coord.lat,
   data.current.coord.lon,
@@ -123,7 +124,8 @@ renderAlerts(data.forecast, data.air);
 
 window.currentWeatherData = data.current;
 window.currentAirData = data.air;
-
+window.currentForecastData = data.forecast;
+    
 updateMap(
   data.current.coord.lat,
   data.current.coord.lon,
