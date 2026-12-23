@@ -13,16 +13,9 @@ import { initializeAssistant } from "./assistant.js";
 
 import { enableNotifications } from "./notifications.js";
 
-import { login, logout, renderUser } from "./auth.js";
-
 import { compareCities } from "./comparison.js";
 
 import { exportWeatherReport } from "./pdf-export.js";
-
-import {
-  saveToCloud,
-  restoreFromCloud
-} from "./cloud-sync.js";
 
 import {
   login,
@@ -30,6 +23,11 @@ import {
   renderUser,
   restoreMicrosoftSession
 } from "./auth.js";
+
+import {
+  saveToCloud,
+  restoreFromCloud
+} from "./cloud-sync.js";
 
 // Initialize Weather Dashboard
 document.addEventListener("DOMContentLoaded", async () => {
