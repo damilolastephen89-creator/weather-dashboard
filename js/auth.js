@@ -159,3 +159,40 @@ export async function getGraphToken() {
     throw error;
   }
 }
+
+export async function restoreMicrosoftSession() {
+  try {
+    await msalReady;
+
+    const saved = getSavedUser();
+
+    if (!saved?.homeAccountId) {
+      renderUser();
+      return false;
+    }
+
+    const account = msalInstance.getAccount({
+      homeAccountId: saved.homeAccountId
+    });
+
+    if (!account) {
+      localStorage.removeItem("weatherUser");
+
+      renderUser();
+      refreshPersonalization();
+
+      return false;
+    }
+
+    msalInstance.setActiveAccount(account);
+
+    renderUser();
+    refreshPersonalization();
+
+    return true;
+
+  } catch (error) {
+    console.error("Session restoration error:", error);
+    return false;
+  }
+}
