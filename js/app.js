@@ -24,6 +24,13 @@ import {
   restoreFromCloud
 } from "./cloud-sync.js";
 
+import {
+  login,
+  logout,
+  renderUser,
+  restoreMicrosoftSession
+} from "./auth.js";
+
 // Initialize Weather Dashboard
 document.addEventListener("DOMContentLoaded", async () => {
 
@@ -87,7 +94,7 @@ document.getElementById("restoreCloudBtn")
   initializeUserDashboard();
 
   // Display Microsoft account information
-  renderUser();
+  await restoreMicrosoftSession();
 
   // Browser notifications
   const notificationBtn =
