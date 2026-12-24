@@ -1,98 +1,149 @@
-const API_KEY =
-  "03b75e0fe58fd7b7b99d59ece49b234c";
+import { getUnit } from "./units.js";
 
-export async function
-compareCities() {
+export async function compareCities() {
+  const firstInput = document.getElementById("cityOne");
+  const secondInput = document.getElementById("cityTwo");
+  const container = document.getElementById("comparisonResults");
 
-  const cityOne =
-    document
-      .getElementById(
-        "cityOne"
-      )
-      .value
-      .trim();
+  if (!firstInput || !secondInput || !container) return;
 
-  const cityTwo =
-    document
-      .getElementById(
-        "cityTwo"
-      )
-      .value
-      .trim();
+  const cityOne = firstInput.value.trim();
+  const cityTwo = secondInput.value.trim();
 
-  if (
-    !cityOne ||
-    !cityTwo
-  ) {
+  if (!cityOne || !cityTwo) {
+    container.textContent = "Please enter both city names.";
     return;
   }
 
-  const [first, second] =
-    await Promise.all([
+  if (cityOne.length > 100 || cityTwo.length > 100) {
+    container.textContent = "City names are too long.";
+    return;
+  }
 
-      fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=${cityOne}&units=metric&appid=${API_KEY}`
-      ).then(r => r.json()),
+  container.textContent = "Comparing cities...";
 
-      fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=${cityTwo}&units=metric&appid=${API_KEY}`
-      ).then(r => r.json())
-
+  try {
+    const [first, second] = await Promise.all([
+      fetchCity(cityOne),
+      fetchCity(cityTwo)
     ]);
 
-  renderComparison(
-    first,
-    second
-  );
+    renderComparison(first, second, container);
+
+  } catch (error) {
+    console.error("Comparison Error:", error);
+    container.textContent =
+      "Unable to compare cities. Please check the names and try again.";
+  }
 }
 
-function renderComparison(
-  city1,
-  city2
-) {
+async function fetchCity(city) {
+  const response = await fetch(
+    `/api/weather?city=${encodeURIComponent(city)}`
+  );
 
-  const container =
-    document.getElementById(
-      "comparisonResults"
-    );
+  if (!response.ok) {
+    throw new Error(`Weather API error: ${response.status}`);
+  }
 
-  container.innerHTML = `
+  const data = await response.json();
 
-    <div class="compare-card">
+  if (!data.current?.main || !data.current?.weather?.length) {
+    throw new Error("Invalid weather data received.");
+  }
 
-      <h3>${city1.name}</h3>
+  return data;
+}
 
-      <p>
-        🌡 ${city1.main.temp}°C
-      </p>
+function createElement(tag, text, className) {
+  const element = document.createElement(tag);
 
-      <p>
-        💧 ${city1.main.humidity}%
-      </p>
+  if (text !== undefined) {
+    element.textContent = String(text);
+  }
 
-      <p>
-        💨 ${city1.wind.speed}
-      </p>
+  if (className) {
+    element.className = className;
+  }
 
-    </div>
+  return element;
+}
 
-    <div class="compare-card">
+function getAQI(airData) {
+  const aqi = airData?.list?.[0]?.main?.aqi;
 
-      <h3>${city2.name}</h3>
+  const levels = {
+    1: "Good",
+    2: "Fair",
+    3: "Moderate",
+    4: "Poor",
+    5: "Very Poor"
+  };
 
-      <p>
-        🌡 ${city2.main.temp}°C
-      </p>
+  return levels[aqi] || "Unavailable";
+}
 
-      <p>
-        💧 ${city2.main.humidity}%
-      </p>
+function createCityCard(data) {
+  const weather = data.current;
+  const unit = getUnit();
 
-      <p>
-        💨 ${city2.wind.speed}
-      </p>
+  const card = createElement("div", undefined, "compare-card");
 
-    </div>
+  const temperature = Number(weather.main.temp);
 
-  `;
+  const convertedTemp =
+    unit === "imperial"
+      ? temperature * 9 / 5 + 32
+      : temperature;
+
+  const unitSymbol =
+    unit === "imperial" ? "°F" : "°C";
+
+  const windSpeed = Number(weather.wind?.speed);
+
+  const windText = Number.isFinite(windSpeed)
+    ? `${(windSpeed * 3.6).toFixed(1)} km/h`
+    : "Unavailable";
+
+  card.appendChild(
+    createElement("h3", weather.name || "Unknown City")
+  );
+
+  card.appendChild(
+    createElement(
+      "p",
+      `🌡 Temperature: ${Math.round(convertedTemp)}${unitSymbol}`
+    )
+  );
+
+  card.appendChild(
+    createElement(
+      "p",
+      `💧 Humidity: ${weather.main.humidity}%`
+    )
+  );
+
+  card.appendChild(
+    createElement("p", `💨 Wind: ${windText}`)
+  );
+
+  card.appendChild(
+    createElement("p", `🌫 AQI: ${getAQI(data.air)}`)
+  );
+
+  card.appendChild(
+    createElement(
+      "p",
+      `🌤 ${weather.weather[0].description}`
+    )
+  );
+
+  return card;
+}
+
+function renderComparison(first, second, container) {
+  container.replaceChildren(
+    createCityCard(first),
+    createCityCard(second)
+  );
 }
