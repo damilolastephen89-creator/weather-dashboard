@@ -1,73 +1,111 @@
-export function showNotification(
-  title,
-  message
-) {
+// Weather Dashboard v11.1 - Secure Notifications
 
-  const container =
-    document.getElementById(
-      "notificationContainer"
-    );
+const activeNotifications = new Map();
 
-  if (!container) {
-    return;
+const NOTIFICATION_DURATION = 5000;
+const DUPLICATE_DELAY = 10000;
+
+function cleanText(value) {
+  return String(value ?? "").trim().slice(0, 300);
+}
+
+function isDuplicate(title, message) {
+  const key = `${title}:${message}`;
+  const now = Date.now();
+
+  const previous = activeNotifications.get(key);
+
+  if (previous && now - previous < DUPLICATE_DELAY) {
+    return true;
   }
 
-  const notification =
-    document.createElement(
-      "div"
-    );
+  activeNotifications.set(key, now);
 
-  notification.className =
-    "notification";
+  // Remove expired entries
+  for (const [item, time] of activeNotifications) {
+    if (now - time >= DUPLICATE_DELAY) {
+      activeNotifications.delete(item);
+    }
+  }
 
-  notification.innerHTML = `
-    <strong>${title}</strong>
-    <p>${message}</p>
-  `;
+  return false;
+}
 
-  container.appendChild(
-    notification
-  );
+// In-app notification
+export function showNotification(title, message) {
+  const container =
+    document.getElementById("notificationContainer");
+
+  if (!container) return;
+
+  title = cleanText(title);
+  message = cleanText(message);
+
+  if (!title || !message) return;
+
+  if (isDuplicate(title, message)) return;
+
+  const notification = document.createElement("div");
+  notification.className = "notification";
+  notification.setAttribute("role", "status");
+
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+
+  notification.append(heading, paragraph);
+  container.appendChild(notification);
 
   setTimeout(() => {
     notification.remove();
-  }, 5000);
+  }, NOTIFICATION_DURATION);
 }
 
-export function sendBrowserNotification(
-  title,
-  message
-) {
+// Browser notification
+export function sendBrowserNotification(title, message) {
+  if (!("Notification" in window)) return;
 
-  if (
-    Notification.permission ===
-    "granted"
-  ) {
+  if (Notification.permission !== "granted") return;
 
-    new Notification(
-      title,
-      {
-        body: message
-      }
-    );
+  title = cleanText(title);
+  message = cleanText(message);
+
+  if (!title || !message) return;
+
+  try {
+    new Notification(title, {
+      body: message
+    });
+  } catch (error) {
+    console.error("Browser notification error:", error);
   }
 }
 
+// Request notification permission
 export async function enableNotifications() {
+  if (!("Notification" in window)) {
+    alert("Notifications are not supported by this browser.");
+    return;
+  }
 
-  const permission =
-    await Notification.requestPermission();
+  try {
+    const permission =
+      await Notification.requestPermission();
 
-  if (
-    permission === "granted"
-  ) {
+    if (permission === "granted") {
+      sendBrowserNotification(
+        "Weather Dashboard",
+        "Notifications enabled successfully."
+      );
+    } else if (permission === "denied") {
+      alert(
+        "Notifications are blocked. Enable them in your browser settings."
+      );
+    }
 
-    new Notification(
-      "Weather Dashboard",
-      {
-        body:
-          "Notifications enabled successfully."
-      }
-    );
+  } catch (error) {
+    console.error("Notification permission error:", error);
   }
 }
