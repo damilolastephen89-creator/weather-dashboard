@@ -1,89 +1,79 @@
+const API_BASE = "https://api.openweathermap.org/data/2.5";
+
+const REQUEST_TIMEOUT = 10000;
+
 export default async function handler(req, res) {
-  try {
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
 
-    const city = req.query.city;
-    const lat = req.query.lat;
-    const lon = req.query.lon;
-
-    const key =
-      process.env.OPENWEATHER_API_KEY ||
-      process.env.VITE_OPENWEATHER_API_KEY;
-
-    if (!key) {
-      return res.status(500).json({
-        error: "Missing OpenWeather API key"
-      });
-    }
-
-    let currentUrl;
-    let forecastUrl;
-
-    if (city) {
-
-      currentUrl =
-        `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${key}&units=metric`;
-
-      forecastUrl =
-        `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(city)}&appid=${key}&units=metric`;
-
-    } else if (lat && lon) {
-
-      currentUrl =
-        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${key}&units=metric`;
-
-      forecastUrl =
-        `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${key}&units=metric`;
-
-    } else {
-
-      return res.status(400).json({
-        error: "Provide city or coordinates"
-      });
-    }
-
-    const currentResponse =
-      await fetch(currentUrl);
-
-    const forecastResponse =
-      await fetch(forecastUrl);
-
-    const currentData =
-      await currentResponse.json();
-
-    const forecastData =
-      await forecastResponse.json();
-
-    let airData = null;
-
-    if (
-      currentData &&
-      currentData.coord
-    ) {
-
-      const airResponse =
-        await fetch(
-          `https://api.openweathermap.org/data/2.5/air_pollution?lat=${currentData.coord.lat}&lon=${currentData.coord.lon}&appid=${key}`
-        );
-
-      airData =
-        await airResponse.json();
-    }
-
-    return res.status(200).json({
-      current: currentData,
-      forecast: forecastData,
-      air: airData
-    });
-
-  } catch (error) {
-
-    console.error(
-      "Weather API Error:",
-      error
-    );
-
-    return res.status(500).json({
-      error: "Failed to fetch weather data"
+    return res.status(405).json({
+      error: "Method not allowed"
     });
   }
-}
+
+  const key = process.env.OPENWEATHER_API_KEY;
+
+  if (!key) {
+    return res.status(500).json({
+      error: "Weather service not configured"
+    });
+  }
+
+  const { city, lat, lon } = req.query;
+
+  const hasCity = typeof city === "string" && city.trim() !== "";
+  const hasCoords = lat !== undefined && lon !== undefined;
+
+  if (hasCity === hasCoords) {
+    return res.status(400).json({
+      error: "Provide either a city or coordinates"
+    });
+  }
+
+  let params = new URLSearchParams({
+    appid: key,
+    units: "metric"
+  });
+
+  if (hasCity) {
+    const name = city.trim();
+
+    if (name.length > 100) {
+      return res.status(400).json({
+        error: "City name is too long"
+      });
+    }
+
+    params.set("q", name);
+  } else {
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      return res.status(400).json({
+        error: "Invalid coordinates"
+      });
+    }
+
+    params.set("lat", String(latitude));
+    params.set("lon", String(longitude));
+  }
+
+  async function fetchJSON(url) {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+    });
+
+    if (!response.ok) {
+      const error = new Error(
+        `OpenWeather request failed: ${response.status}`
+      );
+
+      error.status = 
