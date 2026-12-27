@@ -1,3 +1,8 @@
+import {
+  mapLimiter,
+  checkRateLimit
+} from "./_rate-limit.js";
+
 const ALLOWED_LAYERS = new Set([
   "clouds_new",
   "precipitation_new",
@@ -5,9 +10,30 @@ const ALLOWED_LAYERS = new Set([
 ]);
 
 export default async function handler(req, res) {
+  // Allow GET requests only
   if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+
     return res.status(405).json({
       error: "Method not allowed"
+    });
+  }
+
+  // Check Redis rate limit
+  try {
+    const allowed = await checkRateLimit(
+      req,
+      res,
+      mapLimiter
+    );
+
+    if (!allowed) return;
+
+  } catch (error) {
+    console.error("Map rate limiter error:", error);
+
+    return res.status(503).json({
+      error: "Map service temporarily unavailable"
     });
   }
 
@@ -21,11 +47,10 @@ export default async function handler(req, res) {
     });
   }
 
+  // Validate tile coordinates
   const zoom = Number(z);
   const tileX = Number(x);
   const tileY = Number(y);
-
-  const maxTile = 2 ** zoom;
 
   if (
     !ALLOWED_LAYERS.has(layer) ||
@@ -36,8 +61,8 @@ export default async function handler(req, res) {
     !Number.isInteger(tileY) ||
     tileX < 0 ||
     tileY < 0 ||
-    tileX >= maxTile ||
-    tileY >= maxTile
+    tileX >= 2 ** zoom ||
+    tileY >= 2 ** zoom
   ) {
     return res.status(400).json({
       error: "Invalid map tile request"
@@ -45,13 +70,17 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Build secure OpenWeather URL
     const url = new URL(
       `https://tile.openweathermap.org/map/${layer}/${zoom}/${tileX}/${tileY}.png`
     );
 
     url.searchParams.set("appid", apiKey);
 
-    const response = await fetch(url);
+    // Fetch tile from OpenWeather
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(10000)
+    });
 
     if (!response.ok) {
       return res.status(response.status).json({
@@ -64,6 +93,7 @@ export default async function handler(req, res) {
     );
 
     res.setHeader("Content-Type", "image/png");
+
     res.setHeader(
       "Cache-Control",
       "public, s-maxage=300, max-age=300"
