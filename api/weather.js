@@ -1,3 +1,8 @@
+import {
+  weatherLimiter,
+  checkRateLimit
+} from "./_rate-limit.js";
+
 const API_BASE = "https://api.openweathermap.org/data/2.5";
 
 const REQUEST_TIMEOUT = 15000;
@@ -28,6 +33,23 @@ export default async function handler(req, res) {
     });
   }
 
+  try {
+  const allowed = await checkRateLimit(
+    req,
+    res,
+    weatherLimiter
+  );
+
+  if (!allowed) return;
+
+} catch (error) {
+  console.error("Rate limiter error:", error);
+
+  return res.status(503).json({
+    error: "Weather service temporarily unavailable"
+  });
+}
+  
   const key = process.env.OPENWEATHER_API_KEY;
 
   if (!key) {
