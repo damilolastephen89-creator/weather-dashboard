@@ -8,204 +8,192 @@ import { updateMap } from "./map.js";
 import { getUnit } from "./units.js";
 import { updateHistory } from "./history.js";
 import { updateAnalytics } from "./analytics.js";
-import {
-  recordWeatherSearch
-} from "./user-dashboard.js";
+import { recordWeatherSearch } from "./user-dashboard.js";
+import { fetchCachedWeather } from "./weather-cache.js";
 
+// Prevent older requests from replacing newer searches
+let latestRequestId = 0;
+
+// Fetch weather by city
 export async function fetchWeather(city) {
+  const requestId = ++latestRequestId;
+
   try {
-    const response = await fetch(
-      `/api/weather?city=${encodeURIComponent(city)}`
+    const cityName = String(city || "").trim();
+
+    if (!cityName) {
+      return;
+    }
+
+    const data = await fetchCachedWeather(
+      `/api/weather?city=${encodeURIComponent(cityName)}`
     );
-    
-    if (!response.ok) {
-      throw new Error(`Weather request failed: ${response.status}`);
+
+    if (requestId !== latestRequestId) {
+      return;
     }
 
-    const data = await response.json();
+    displayWeather(data);
 
-    console.log("WEATHER DATA", data);
-
-    saveRecentSearch(city);
-
-    updateCurrent(data.current);
-
-renderForecast(data.forecast);
-
-renderAI(data.forecast);
-
-renderAQI(data.air);
-
-renderAlerts(data.forecast, data.air);
-    
-renderCharts(data.forecast);
-    
-window.currentWeatherData = data.current;
-window.currentAirData = data.air;
-window.currentForecastData = data.forecast;
-    
-updateMap(
-  data.current.coord.lat,
-  data.current.coord.lon,
-  data.current.name
-);
-    
-    try {
-      updateHistory(
-        data.current.name,
-        data.current.main.temp
-      );
-    } catch (error) {
-      console.error("History Error:", error);
-    }
-
-    try {
-      updateAnalytics(
-        data.current.name,
-        data.current,
-        data.air
-      );
-    } catch (error) {
-      console.error("Analytics Error:", error);
-    }
-
-    try {
-
-  renderAlerts(
-    data.forecast,
-    data.air
-  );
-
-} catch (error) {
-
-  console.error(
-    "ALERTS ERROR:",
-    error
-  );
-}
-    
-    updateMap(
-      data.current.coord.lat,
-      data.current.coord.lon,
-      data.current.name
-    );
+    saveRecentSearch(data.current.name);
+    recordWeatherSearch(data.current.name);
 
   } catch (error) {
+    if (requestId !== latestRequestId) return;
+
     console.error("Weather Error:", error);
     alert("Unable to load weather data.");
   }
 }
 
+// Fetch weather using coordinates
 export async function fetchWeatherByCoords(lat, lon) {
+  const requestId = ++latestRequestId;
+
   try {
-    const response = await fetch(
-      `/api/weather?lat=${lat}&lon=${lon}`
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+
+    if (
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      Math.abs(latitude) > 90 ||
+      Math.abs(longitude) > 180
+    ) {
+      throw new Error("Invalid location coordinates");
+    }
+
+    const data = await fetchCachedWeather(
+      `/api/weather?lat=${latitude}&lon=${longitude}`
     );
 
-    if (!response.ok) {
-      throw new Error(
-        `Location weather request failed: ${response.status}`
-      );
+    if (requestId !== latestRequestId) {
+      return;
     }
 
-    const data = await response.json();
+    displayWeather(data);
 
-    recordWeatherSearch(data.current.name);
-    
-    updateCurrent(data.current);
-
-renderForecast(data.forecast);
-
-renderAI(data.forecast);
-
-renderAQI(data.air);
-
-renderAlerts(data.forecast, data.air);
-
-window.currentWeatherData = data.current;
-window.currentAirData = data.air;
-window.currentForecastData = data.forecast;
-    
-updateMap(
-  data.current.coord.lat,
-  data.current.coord.lon,
-  data.current.name
-);
-    
-    try {
-      updateHistory(
-        data.current.name,
-        data.current.main.temp
-      );
-    } catch (error) {
-      console.error("History Error:", error);
-    }
-
-    try {
-      updateAnalytics(
-        data.current.name,
-        data.current,
-        data.air
-      );
-    } catch (error) {
-      console.error("Analytics Error:", error);
-    }
-
-    updateMap(
-      data.current.coord.lat,
-      data.current.coord.lon,
-      data.current.name
-    );
-    
   } catch (error) {
-    console.error(
-      "Location Weather Error:",
-      error
-    );
-    alert(
-      "Unable to load location weather."
-    );
+    if (requestId !== latestRequestId) return;
+
+    console.error("Location Weather Error:", error);
+    alert("Unable to load location weather.");
   }
 }
 
+// Display weather across dashboard modules
+function displayWeather(data) {
+  if (
+    !data?.current?.main ||
+    !data?.current?.weather?.length ||
+    !Array.isArray(data?.forecast?.list)
+  ) {
+    throw new Error("Invalid weather data received");
+  }
+
+  const current = data.current;
+  const forecast = data.forecast;
+  const air = data.air || null;
+
+  // Make data available to AI Assistant and PDF export
+  window.currentWeatherData = current;
+  window.currentAirData = air;
+  window.currentForecastData = forecast;
+
+  updateCurrent(current);
+
+  // Update weather features
+  renderForecast(forecast);
+  renderCharts(forecast);
+  renderAI(forecast);
+  renderAQI(air);
+  renderAlerts(forecast, air);
+
+  // Update interactive map
+  if (current.coord) {
+    updateMap(
+      current.coord.lat,
+      current.coord.lon,
+      current.name
+    );
+  }
+
+  // Keep optional analytics errors isolated
+  try {
+    updateHistory(
+      current.name,
+      current.main.temp
+    );
+  } catch (error) {
+    console.error("History Error:", error);
+  }
+
+  try {
+    updateAnalytics(
+      current.name,
+      current,
+      air
+    );
+  } catch (error) {
+    console.error("Analytics Error:", error);
+  }
+}
+
+// Update current weather display
 function updateCurrent(data) {
   if (!data) return;
 
   const cityName =
     document.getElementById("cityName");
+
   const temperature =
     document.getElementById("temperature");
+
   const description =
     document.getElementById("description");
+
   const icon =
     document.getElementById("icon");
 
   if (cityName) {
-    cityName.textContent = data.name;
+    cityName.textContent = data.name || "Unknown City";
   }
 
   const unit = getUnit();
 
   if (temperature) {
-    const value =
-      unit === "metric"
-        ? data.main.temp
-        : (data.main.temp * 9 / 5) + 32;
+    const temp = Number(data.main.temp);
+
+    const converted =
+      unit === "imperial"
+        ? temp * 9 / 5 + 32
+        : temp;
 
     temperature.textContent =
-      `${Math.round(value)}°${unit === "metric" ? "C" : "F"}`;
+      `${Math.round(converted)}°${
+        unit === "imperial" ? "F" : "C"
+      }`;
   }
 
   if (description) {
     description.textContent =
-      data.weather[0].description;
+      data.weather[0].description || "";
   }
 
   if (icon) {
-    icon.src =
-      `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+    const iconCode = data.weather[0].icon;
 
-    icon.alt =
-      data.weather[0].description;
+    if (
+      typeof iconCode === "string" &&
+      /^[0-9]{2}[dn]$/.test(iconCode)
+    ) {
+      icon.src =
+        `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+
+      icon.alt = data.weather[0].description || "Weather";
+    } else {
+      icon.removeAttribute("src");
+      icon.alt = "Weather icon unavailable";
+    }
   }
 }
