@@ -1,93 +1,98 @@
 let map = null;
 let marker = null;
+let activeLayer = null;
 
-let cloudLayer;
-let rainLayer;
-let tempLayer;
+const weatherLayers = {};
 
 export function initializeMap() {
   const container = document.getElementById("weatherMap");
 
   if (!container || typeof L === "undefined") {
-    console.error("Leaflet or map container is missing.");
+    console.error("Leaflet map unavailable.");
     return;
   }
 
+  // Prevent duplicate initialization
   if (map) return;
 
-  map = L.map("weatherMap").setView(
-    [6.5244, 3.3792],
-    6
-  );
+  map = L.map(container, {
+    zoomControl: true,
+    preferCanvas: true,
+    zoomAnimation: true,
+    fadeAnimation: false
+  }).setView([6.5244, 3.3792], 6);
 
-  // OpenStreetMap base layer
+  // Base map
   L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
       attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 19
+      maxZoom: 19,
+      keepBuffer: 2,
+      updateWhenIdle: true
     }
   ).addTo(map);
 
-  // Cloud overlay
-  cloudLayer = L.tileLayer(
-    "/api/weather-tiles?layer=clouds_new&z={z}&x={x}&y={y}",
-    {
-      opacity: 0.6,
-      maxZoom: 19
-    }
-  );
+  // Weather overlays through secure Vercel API
+  const layers = {
+    clouds: "clouds_new",
+    rain: "precipitation_new",
+    temperature: "temp_new"
+  };
 
-  // Rainfall overlay
-  rainLayer = L.tileLayer(
-    "/api/weather-tiles?layer=precipitation_new&z={z}&x={x}&y={y}",
-    {
-      opacity: 0.6,
-      maxZoom: 19
-    }
-  );
+  Object.entries(layers).forEach(([name, layer]) => {
+    weatherLayers[name] = L.tileLayer(
+      `/api/weather-tiles?layer=${layer}&z={z}&x={x}&y={y}`,
+      {
+        opacity: 0.6,
+        maxZoom: 19,
+        keepBuffer: 1,
+        updateWhenIdle: true
+      }
+    );
+  });
 
-  // Temperature overlay
-  tempLayer = L.tileLayer(
-    "/api/weather-tiles?layer=temp_new&z={z}&x={x}&y={y}",
-    {
-      opacity: 0.6,
-      maxZoom: 19
-    }
-  );
+  const buttons = {
+    cloudLayerBtn: "clouds",
+    rainLayerBtn: "rain",
+    tempLayerBtn: "temperature"
+  };
 
-  // Cloud button
-  document.getElementById("cloudLayerBtn")
-    ?.addEventListener("click", () => {
-      removeWeatherLayers();
-      cloudLayer.addTo(map);
+  Object.entries(buttons).forEach(([id, name]) => {
+    const button = document.getElementById(id);
+
+    if (!button) return;
+
+    button.addEventListener("click", () => {
+      toggleWeatherLayer(name);
     });
-
-  // Rain button
-  document.getElementById("rainLayerBtn")
-    ?.addEventListener("click", () => {
-      removeWeatherLayers();
-      rainLayer.addTo(map);
-    });
-
-  // Temperature button
-  document.getElementById("tempLayerBtn")
-    ?.addEventListener("click", () => {
-      removeWeatherLayers();
-      tempLayer.addTo(map);
-    });
+  });
 
   console.log("Weather map initialized.");
 }
 
-function removeWeatherLayers() {
+function toggleWeatherLayer(name) {
   if (!map) return;
 
-  [cloudLayer, rainLayer, tempLayer].forEach(layer => {
-    if (layer && map.hasLayer(layer)) {
-      map.removeLayer(layer);
-    }
-  });
+  const selectedLayer = weatherLayers[name];
+
+  if (!selectedLayer) return;
+
+  // Clicking the active layer turns it off
+  if (activeLayer === selectedLayer) {
+    map.removeLayer(activeLayer);
+    activeLayer = null;
+    return;
+  }
+
+  // Remove previous weather overlay
+  if (activeLayer && map.hasLayer(activeLayer)) {
+    map.removeLayer(activeLayer);
+  }
+
+  // Display selected overlay
+  selectedLayer.addTo(map);
+  activeLayer = selectedLayer;
 }
 
 export function updateMap(lat, lon, city) {
@@ -96,21 +101,40 @@ export function updateMap(lat, lon, city) {
   const latitude = Number(lat);
   const longitude = Number(lon);
 
-  if (!Number.isFinite(latitude) ||
-      !Number.isFinite(longitude) ||
-      Math.abs(latitude) > 90 ||
-      Math.abs(longitude) > 180) {
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    Math.abs(latitude) > 90 ||
+    Math.abs(longitude) > 180
+  ) {
     return;
   }
 
-  map.setView([latitude, longitude], 10);
+  const coordinates = [latitude, longitude];
+  const currentCenter = map.getCenter();
 
-  if (marker) {
-    marker.remove();
+  // Avoid unnecessary map movements
+  const distance = map.distance(
+    currentCenter,
+    L.latLng(latitude, longitude)
+  );
+
+  if (distance > 100) {
+    map.setView(coordinates, 10, {
+      animate: false
+    });
   }
 
-  marker = L.marker([latitude, longitude])
-    .addTo(map)
-    .bindPopup(document.createTextNode(String(city || "Location")).textContent)
-    .openPopup();
+  // Reuse the existing marker
+  if (!marker) {
+    marker = L.marker(coordinates).addTo(map);
+  } else {
+    marker.setLatLng(coordinates);
+  }
+
+  // Safely display city name
+  const popup = document.createElement("span");
+  popup.textContent = String(city || "Location");
+
+  marker.bindPopup(popup).openPopup();
 }
