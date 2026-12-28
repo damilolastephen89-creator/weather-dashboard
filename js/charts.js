@@ -1,144 +1,124 @@
 import Chart from "chart.js/auto";
+import { getUnit } from "./units.js";
 
-let temperatureChart = null;
-let humidityChart = null;
-let rainfallChart = null;
+const charts = {
+  temperature: null,
+  humidity: null,
+  rainfall: null
+};
 
-export function renderCharts(forecast) {
+function getLabels(items) {
+  return items.map(item =>
+    new Date(item.dt * 1000).toLocaleString([], {
+      weekday: "short",
+      hour: "2-digit"
+    })
+  );
+}
 
-  if (
-    !forecast ||
-    !forecast.list ||
-    !Array.isArray(forecast.list)
-  ) {
+function updateChart(id, type, label, labels, values, color) {
+  const canvas = document.getElementById(id);
+
+  if (!canvas) return;
+
+  const existing = Chart.getChart(canvas);
+
+  if (existing && existing.config.type !== type) {
+    existing.destroy();
+  }
+
+  const chart = Chart.getChart(canvas);
+
+  if (chart) {
+    chart.data.labels = labels;
+    chart.data.datasets[0].label = label;
+    chart.data.datasets[0].data = values;
+    chart.update("none");
     return;
   }
 
-  renderTemperatureChart(forecast);
-  renderHumidityChart(forecast);
-  renderRainfallChart(forecast);
-}
-
-function getLabels(forecast) {
-  return forecast.list
-    .slice(0, 8)
-    .map(item =>
-      new Date(item.dt_txt)
-        .toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit"
-        })
-    );
-}
-
-function renderTemperatureChart(forecast) {
-
-  const canvas =
-    document.getElementById("tempChart");
-
-  if (!canvas) return;
-
-  const labels = getLabels(forecast);
-
-  const temperatures =
-    forecast.list
-      .slice(0, 8)
-      .map(item =>
-        item.main.temp
-      );
-
-  if (temperatureChart) {
-    temperatureChart.destroy();
-  }
-
-  temperatureChart =
-    new Chart(canvas, {
-      type: "line",
-      data: {
-        labels,
-        datasets: [{
-          label: "Temperature (°C)",
-          data: temperatures,
-          borderColor: "#4facfe",
-          backgroundColor:
-            "rgba(79,172,254,0.2)",
-          fill: true,
-          tension: 0.4
-        }]
+  new Chart(canvas, {
+    type,
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data: values,
+        borderColor: color,
+        backgroundColor: color,
+        tension: 0.35,
+        fill: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: {
+          display: true
+        }
       }
-    });
+    }
+  });
 }
 
-function renderHumidityChart(forecast) {
+export function renderCharts(forecast) {
+  if (!Array.isArray(forecast?.list)) return;
 
-  const canvas =
-    document.getElementById("humidityChart");
+  const items = forecast.list.slice(0, 8);
 
-  if (!canvas) return;
+  if (!items.length) return;
 
-  const labels =
-    getLabels(forecast);
+  const labels = getLabels(items);
+  const unit = getUnit();
 
-  const humidity =
-    forecast.list
-      .slice(0, 8)
-      .map(item =>
-        item.main.humidity
-      );
+  const temperatures = items.map(item => {
+    const temp = Number(item.main?.temp);
 
-  if (humidityChart) {
-    humidityChart.destroy();
-  }
+    if (!Number.isFinite(temp)) return null;
 
-  humidityChart =
-    new Chart(canvas, {
-      type: "line",
-      data: {
-        labels,
-        datasets: [{
-          label: "Humidity (%)",
-          data: humidity,
-          borderColor: "#10b981",
-          backgroundColor:
-            "rgba(16,185,129,0.2)",
-          fill: true,
-          tension: 0.4
-        }]
-      }
-    });
-}
+    return unit === "imperial"
+      ? temp * 9 / 5 + 32
+      : temp;
+  });
 
-function renderRainfallChart(forecast) {
+  const humidity = items.map(item => {
+    const value = Number(item.main?.humidity);
 
-  const canvas =
-    document.getElementById("rainChart");
+    return Number.isFinite(value)
+      ? value
+      : null;
+  });
 
-  if (!canvas) return;
+  const rainfall = items.map(item =>
+    Number(item.rain?.["3h"] || 0)
+  );
 
-  const labels =
-    getLabels(forecast);
+  updateChart(
+    "tempChart",
+    "line",
+    `Temperature (${unit === "imperial" ? "°F" : "°C"})`,
+    labels,
+    temperatures,
+    "#4facfe"
+  );
 
-  const rainfall =
-    forecast.list
-      .slice(0, 8)
-      .map(item =>
-        item.rain?.["3h"] || 0);
+  updateChart(
+    "humidityChart",
+    "line",
+    "Humidity (%)",
+    labels,
+    humidity,
+    "#10b981"
+  );
 
-  if (rainfallChart) {
-    rainfallChart.destroy();
-  }
-
-  rainfallChart =
-    new Chart(canvas, {
-      type: "bar",
-      data: {
-        labels,
-        datasets: [{
-          label: "Rainfall (mm)",
-          data: rainfall,
-          backgroundColor:
-            "#00bcd4"
-        }]
-      }
-    });
+  updateChart(
+    "rainChart",
+    "bar",
+    "Rainfall (mm)",
+    labels,
+    rainfall,
+    "#00bcd4"
+  );
 }
